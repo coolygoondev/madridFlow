@@ -1,6 +1,12 @@
 # madridFlow.
 
-Minimalistischer Madrid-Trip Planer (02.–05.01.2027 · Hotel Sardinero) als installierbare Progressive Web App (PWA) mit Offline-Support, Live-Wetter (Open-Meteo), Suche, JSON-Backup und WhatsApp-Export.
+Minimalistischer Madrid-Trip Planer (02.–05.01.2027 · Hotel Sardinero) als installierbare Progressive Web App (PWA) mit **Ende-zu-Ende-verschlüsseltem Live-Sync für zwei Handys**, Offline-Support, Live-Wetter (Open-Meteo), Suche, JSON-Backup und WhatsApp-Export.
+
+## Echtzeit-Sync (z. B. mit Papa)
+
+1. In der App oben auf **Live-Sync mit Papa einrichten** tippen → **Neuen Live-Sync starten**.
+2. Auf **Einladungslink für Papa teilen** tippen und den Link (z. B. per WhatsApp) schicken – alternativ den kurzen Code (`MAD-XXXXX`) eintippen.
+3. Beide Handys synchronisieren abgehakte Punkte, Änderungen, neue Listen und Verschiebungen sofort in Echtzeit und offline-sicher (Ende-zu-Ende verschlüsselt mit AES-256-GCM über WebSocket/MQTT).
 
 ## Live-App
 

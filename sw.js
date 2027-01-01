@@ -1,4 +1,4 @@
-const CACHE_NAME = "madridflow-v3";
+const CACHE_NAME = "madridflow-v4";
 const APP_SHELL = [
   "./",
   "./index.html",

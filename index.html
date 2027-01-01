@@ -425,6 +425,126 @@
       flex-shrink: 0;
     }
 
+    /* Live Sync Bar */
+    .sync-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ease-spring);
+    }
+
+    .sync-bar:active { transform: scale(0.985); }
+
+    @media (hover: hover) {
+      .sync-bar:hover {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .sync-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sync-bar-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sync-bar-right {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .sync-dot.connected {
+      background: var(--ok);
+    }
+
+    .sync-dot.connecting {
+      background: #f59e0b;
+    }
+
+    .sync-dot.error {
+      background: var(--danger);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .sync-dot.connecting {
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+    }
+
+    .sync-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .sync-code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .sync-inline-form {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .sync-inline-form .input {
+      flex: 1;
+      min-width: 0;
+      text-transform: uppercase;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
     /* Weather Card */
     .weather-card {
       background: var(--surface);
@@ -1759,6 +1879,15 @@
       <span>Offline-Modus · Deine Änderungen werden lokal gespeichert.</span>
     </div>
 
+    <!-- Live Sync Status Bar -->
+    <button type="button" class="sync-bar" id="sync-bar" aria-label="Live-Sync Einstellungen öffnen">
+      <span class="sync-bar-left">
+        <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+        <span class="sync-bar-text" id="sync-bar-text">Live-Sync mit Papa einrichten</span>
+      </span>
+      <span class="sync-bar-right" id="sync-bar-right">Einrichten</span>
+    </button>
+
     <!-- Live Weather Card -->
     <section class="weather-card" id="weather-card" aria-label="Wetter in Madrid">
       <div class="weather-top">
@@ -1967,13 +2096,65 @@
       </div>
 
       <div class="filters" style="margin-bottom: 12px;" role="group" aria-label="Bereiche">
-        <button type="button" class="chip active" id="exp-tab-share">Teilen</button>
+        <button type="button" class="chip active" id="exp-tab-sync">Sync</button>
+        <button type="button" class="chip" id="exp-tab-share">Teilen</button>
         <button type="button" class="chip" id="exp-tab-backup">Backup</button>
-        <button type="button" class="chip" id="exp-tab-app">App &amp; Infos</button>
+        <button type="button" class="chip" id="exp-tab-app">App</button>
+      </div>
+
+      <!-- Live Sync Pane -->
+      <div id="exp-sync-pane">
+        <div id="sync-setup-view">
+          <div class="panel-box">
+            <div class="panel-title">Echtzeit-Sync (2 Handys)</div>
+            <p class="panel-note">Wenn du oder dein Papa etwas abhakt, aktualisiert sich die App auf beiden Handys sofort – <strong>ohne Account</strong>, offline-sicher und <strong>ende-zu-ende verschlüsselt</strong>.</p>
+            <div class="field" style="margin-bottom:4px;">
+              <label for="sync-setup-name">Dein Name (optional, für Benachrichtigung)</label>
+              <input class="input" id="sync-setup-name" placeholder="z. B. Colin oder Papa" maxlength="20" />
+            </div>
+            <button type="button" class="btn primary full" id="btn-sync-create">Neuen Live-Sync starten</button>
+          </div>
+          <div class="panel-box">
+            <div class="panel-title">Mit vorhandenem Code beitreten</div>
+            <p class="panel-note">Hast du schon einen Code oder Link bekommen? Einfach hier eingeben:</p>
+            <form id="sync-join-form" class="sync-inline-form">
+              <label for="sync-join-code" class="visually-hidden">Sync-Code</label>
+              <input class="input" id="sync-join-code" placeholder="MAD-XXXXX" maxlength="24" autocomplete="off" />
+              <button type="submit" class="btn primary">Verbinden</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="sync-active-view" style="display:none">
+          <div class="panel-box">
+            <div class="sync-status-row">
+              <span class="sync-dot" id="sync-panel-dot" aria-hidden="true"></span>
+              <span id="sync-panel-status">Verbunden</span>
+            </div>
+            <p class="panel-note" id="sync-panel-sub">Änderungen werden live und verschlüsselt zwischen allen verbundenen Geräten abgeglichen.</p>
+            <div class="sync-code-box">
+              <span class="sync-code-value" id="sync-code-display">---</span>
+              <button type="button" class="mini-btn" id="btn-sync-copy-code">Kopieren</button>
+            </div>
+            <button type="button" class="btn primary full" id="btn-sync-invite">Einladungslink für Papa teilen</button>
+          </div>
+
+          <div class="panel-box">
+            <div class="field" style="margin-bottom:0;">
+              <label for="sync-active-name">Dein Anzeigename auf dem anderen Handy</label>
+              <input class="input" id="sync-active-name" placeholder="z. B. Colin oder Papa" maxlength="20" />
+            </div>
+          </div>
+
+          <div class="panel-grid" style="margin-top:10px;">
+            <button type="button" class="btn" id="btn-sync-now">Jetzt abgleichen</button>
+            <button type="button" class="btn danger" id="btn-sync-disconnect">Sync trennen</button>
+          </div>
+        </div>
       </div>
 
       <!-- Share Pane -->
-      <div id="exp-share-pane">
+      <div id="exp-share-pane" style="display:none">
         <div class="filters" style="margin-bottom: 10px;">
           <button type="button" class="chip active" id="exp-scope-day">Aktueller Tab</button>
           <button type="button" class="chip" id="exp-scope-all">Gesamter Trip</button>
@@ -2076,7 +2257,10 @@
       const STORAGE_KEY_V2 = "madridFlow_v2_state";
       const THEME_KEY = "madridFlow_theme";
       const WEATHER_KEY = "madridFlow_v3_weather";
+      const SYNC_CFG_KEY = "madridFlow_sync_cfg";
+      const MQTT_BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
       const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+      const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
       const MADRID_COORDS = { lat: 40.4168, lon: -3.7038 };
 
       const memStore = {};
@@ -2183,6 +2367,19 @@
         ]
       };
 
+      function normalizeTombstones(raw) {
+        const out = {};
+        if (!raw || typeof raw !== "object") return out;
+        const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+        Object.entries(raw).forEach(([k, v]) => {
+          const ts = Number(v);
+          if (typeof k === "string" && Number.isFinite(ts) && ts > cutoff) {
+            out[k] = ts;
+          }
+        });
+        return out;
+      }
+
       function normalizeState(raw) {
         if (!raw || !Array.isArray(raw.lists) || !raw.lists.length) {
           return clone(DEFAULT_STATE);
@@ -2196,10 +2393,11 @@
             subtitle: String(l.subtitle || "").slice(0, 140),
             isoDate: typeof l.isoDate === "string" ? l.isoDate : null,
             locked: Boolean(l.locked),
+            updatedAt: Number.isFinite(Number(l.updatedAt)) ? Number(l.updatedAt) : 0,
             tasks: Array.isArray(l.tasks)
               ? l.tasks
                   .filter((t) => t && typeof t.title === "string")
-                  .map((t) => ({
+                  .map((t, idx) => ({
                     id: typeof t.id === "string" ? t.id : uid(),
                     title: String(t.title).slice(0, 140),
                     tag: String(t.tag || "Sonstiges").slice(0, 24),
@@ -2207,7 +2405,11 @@
                     note: String(t.note || "").slice(0, 1000),
                     url: String(t.url || "").slice(0, 350),
                     starred: Boolean(t.starred),
-                    done: Boolean(t.done)
+                    done: Boolean(t.done),
+                    updatedAt: Number.isFinite(Number(t.updatedAt)) ? Number(t.updatedAt) : 0,
+                    doneAt: Number.isFinite(Number(t.doneAt)) ? Number(t.doneAt) : 0,
+                    movedAt: Number.isFinite(Number(t.movedAt)) ? Number(t.movedAt) : 0,
+                    order: Number.isFinite(Number(t.order)) ? Number(t.order) : idx
                   }))
               : []
           }));
@@ -2219,6 +2421,8 @@
             sortDoneLast: Boolean(raw.settings?.sortDoneLast),
             haptics: raw.settings?.haptics !== false
           },
+          deletedTasks: normalizeTombstones(raw.deletedTasks),
+          deletedLists: normalizeTombstones(raw.deletedLists),
           lists
         };
       }
@@ -2253,7 +2457,7 @@
       let expandedId = null;
       let editingTaskRef = null; // { listId, taskId }
       let editingListId = null; // null = create, string = edit
-      let exportPane = "share";
+      let exportPane = "sync";
       let exportScope = "day";
       let undoCallback = null;
       let toastTimer = null;
@@ -2266,8 +2470,14 @@
 
       const $ = (id) => document.getElementById(id);
 
-      function saveState() {
+      let syncQueueSummary = null;
+      let syncPushTimer = null;
+
+      function saveState(opts = {}) {
         store.set(STORAGE_KEY_V3, JSON.stringify(state));
+        if (opts && opts.sync) {
+          scheduleSyncPush(opts.summary || null);
+        }
       }
 
       function vibrate(ms = 10) {
@@ -2379,7 +2589,10 @@
         fetchWeather(false);
         showToast("Wieder online");
       });
-      window.addEventListener("offline", updateOnlineBanner);
+      window.addEventListener("offline", () => {
+        updateOnlineBanner();
+        renderSyncUI();
+      });
 
       // Weather Helpers
       function wmoInfo(code) {
@@ -2798,9 +3011,14 @@
 
           card.querySelector(".check-btn").addEventListener("click", () => {
             const wasDone = list.tasks.every((t) => t.done);
+            const now = Date.now();
             task.done = !task.done;
+            task.doneAt = now;
             vibrate(task.done ? 14 : 8);
-            saveState();
+            saveState({
+              sync: true,
+              summary: { type: task.done ? "check" : "uncheck", title: task.title }
+            });
 
             const checkBtn = card.querySelector(".check-btn");
             checkBtn.setAttribute("aria-pressed", String(task.done));
@@ -2840,15 +3058,24 @@
               if (!targetList) return;
               card.classList.add("leaving");
               setTimeout(() => {
+                const now = Date.now();
                 list.tasks = list.tasks.filter((t) => t.id !== task.id);
+                task.order = targetList.tasks.length;
+                task.movedAt = now;
                 targetList.tasks.push(task);
                 expandedId = null;
-                saveState();
+                saveState({
+                  sync: true,
+                  summary: { type: "move", title: task.title, target: targetList.shortName }
+                });
                 renderAll(false);
                 showToast(`Verschoben nach ${targetList.shortName}`, () => {
+                  const undoNow = Date.now();
                   targetList.tasks = targetList.tasks.filter((t) => t.id !== task.id);
+                  task.order = realIdx;
+                  task.movedAt = undoNow;
                   list.tasks.splice(realIdx, 0, task);
-                  saveState();
+                  saveState({ sync: true });
                   renderAll(false);
                 });
               }, 200);
@@ -2858,18 +3085,22 @@
           card.querySelectorAll("[data-act]").forEach((btn) => {
             btn.addEventListener("click", () => {
               const act = btn.dataset.act;
+              const now = Date.now();
               if (act === "star") {
                 task.starred = !task.starred;
+                task.updatedAt = now;
                 vibrate(8);
-                saveState();
+                saveState({ sync: true });
                 renderTasks(false);
               } else if (act === "up" && realIdx > 0) {
                 [list.tasks[realIdx - 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx - 1]];
-                saveState();
+                list.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
+                saveState({ sync: true });
                 renderTasks(false);
               } else if (act === "down" && realIdx < list.tasks.length - 1) {
                 [list.tasks[realIdx + 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx + 1]];
-                saveState();
+                list.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
+                saveState({ sync: true });
                 renderTasks(false);
               } else if (act === "edit") {
                 openTaskModal(list, task);
@@ -2877,13 +3108,22 @@
                 card.classList.add("leaving");
                 setTimeout(() => {
                   const snapshot = clone(task);
+                  const delNow = Date.now();
                   list.tasks.splice(realIdx, 1);
+                  state.deletedTasks = state.deletedTasks || {};
+                  state.deletedTasks[snapshot.id] = delNow;
                   if (expandedId === task.id) expandedId = null;
-                  saveState();
+                  saveState({
+                    sync: true,
+                    summary: { type: "delete", title: snapshot.title }
+                  });
                   renderAll(false);
                   showToast("Punkt gelöscht", () => {
+                    if (state.deletedTasks) delete state.deletedTasks[snapshot.id];
+                    snapshot.updatedAt = Date.now();
+                    snapshot.movedAt = Date.now();
                     list.tasks.splice(realIdx, 0, snapshot);
-                    saveState();
+                    saveState({ sync: true });
                     renderAll(false);
                   });
                 }, 200);
@@ -3094,18 +3334,30 @@
           starred: $("f-starred").checked
         };
 
+        const now = Date.now();
         if (editingTaskRef) {
           const list = state.lists.find((l) => l.id === editingTaskRef.listId);
           const t = list && list.tasks.find((x) => x.id === editingTaskRef.taskId);
-          if (t) Object.assign(t, payload);
+          if (t) {
+            Object.assign(t, payload, { updatedAt: now });
+          }
           showToast("Änderung gespeichert");
+          saveState({ sync: true, summary: { type: "edit", title } });
         } else {
           const list = getActiveList();
-          list.tasks.push({ id: uid(), ...payload, done: false });
+          list.tasks.push({
+            id: uid(),
+            ...payload,
+            done: false,
+            updatedAt: now,
+            doneAt: now,
+            movedAt: now,
+            order: list.tasks.length
+          });
           showToast("Punkt hinzugefügt");
+          saveState({ sync: true, summary: { type: "add", title } });
         }
 
-        saveState();
         closeDialog("task-modal");
         renderAll(false);
       });
@@ -3133,12 +3385,14 @@
         const title = $("l-title").value.trim() || shortName;
         const subtitle = $("l-sub").value.trim() || "Eigene Liste";
 
+        const now = Date.now();
         if (editingListId) {
           const list = state.lists.find((l) => l.id === editingListId);
           if (list) {
             list.shortName = shortName;
             list.title = title;
             list.subtitle = subtitle;
+            list.updatedAt = now;
           }
           showToast("Liste aktualisiert");
         } else {
@@ -3150,13 +3404,14 @@
             subtitle,
             isoDate: null,
             locked: false,
+            updatedAt: now,
             tasks: []
           });
           state.activeListId = id;
           showToast(`Liste „${shortName}“ erstellt`);
         }
 
-        saveState();
+        saveState({ sync: true });
         closeDialog("list-modal");
         renderAll(false);
       });
@@ -3176,14 +3431,27 @@
         if (!ok) return;
 
         const snapshot = clone(list);
+        const delNow = Date.now();
+        state.deletedLists = state.deletedLists || {};
+        state.deletedLists[snapshot.id] = delNow;
+        state.deletedTasks = state.deletedTasks || {};
+        snapshot.tasks.forEach((t) => { state.deletedTasks[t.id] = delNow; });
         state.lists.splice(idx, 1);
         if (state.activeListId === list.id) state.activeListId = state.lists[0].id;
-        saveState();
+        saveState({ sync: true });
         renderAll(true);
         showToast("Liste gelöscht", () => {
+          if (state.deletedLists) delete state.deletedLists[snapshot.id];
+          const restoreNow = Date.now();
+          snapshot.updatedAt = restoreNow;
+          snapshot.tasks.forEach((t) => {
+            if (state.deletedTasks) delete state.deletedTasks[t.id];
+            t.updatedAt = restoreNow;
+            t.movedAt = restoreNow;
+          });
           state.lists.splice(idx, 0, snapshot);
           state.activeListId = snapshot.id;
-          saveState();
+          saveState({ sync: true });
           renderAll(true);
         });
       });
@@ -3205,18 +3473,24 @@
       }
 
       function updateExportUI() {
+        const isSync = exportPane === "sync";
         const isShare = exportPane === "share";
         const isBackup = exportPane === "backup";
         const isApp = exportPane === "app";
 
+        $("exp-tab-sync").classList.toggle("active", isSync);
         $("exp-tab-share").classList.toggle("active", isShare);
         $("exp-tab-backup").classList.toggle("active", isBackup);
         $("exp-tab-app").classList.toggle("active", isApp);
 
+        $("exp-sync-pane").style.display = isSync ? "block" : "none";
         $("exp-share-pane").style.display = isShare ? "block" : "none";
         $("exp-backup-pane").style.display = isBackup ? "block" : "none";
         $("exp-app-pane").style.display = isApp ? "block" : "none";
 
+        if (isSync) {
+          renderSyncUI();
+        }
         if (isShare) {
           $("exp-scope-day").classList.toggle("active", exportScope === "day");
           $("exp-scope-all").classList.toggle("active", exportScope === "all");
@@ -3258,6 +3532,12 @@
         updateExportUI();
         openDialog("export-modal");
       });
+      $("sync-bar").addEventListener("click", () => {
+        exportPane = "sync";
+        updateExportUI();
+        openDialog("export-modal");
+      });
+      $("exp-tab-sync").addEventListener("click", () => { exportPane = "sync"; updateExportUI(); });
       $("exp-tab-share").addEventListener("click", () => { exportPane = "share"; updateExportUI(); });
       $("exp-tab-backup").addEventListener("click", () => { exportPane = "backup"; updateExportUI(); });
       $("exp-tab-app").addEventListener("click", () => { exportPane = "app"; updateExportUI(); });
@@ -3352,12 +3632,15 @@
         );
         if (!ok) return;
         const prev = clone(state);
-        state.lists.forEach((l) => l.tasks.forEach((t) => { t.done = false; }));
-        saveState();
+        const now = Date.now();
+        state.lists.forEach((l) => l.tasks.forEach((t) => { t.done = false; t.doneAt = now; }));
+        saveState({ sync: true });
         renderAll(false);
         showToast("Alle Häkchen entfernt", () => {
           state = prev;
-          saveState();
+          const undoNow = Date.now();
+          state.lists.forEach((l) => l.tasks.forEach((t) => { t.doneAt = undoNow; }));
+          saveState({ sync: true });
           renderAll(false);
         });
       });
@@ -3387,12 +3670,24 @@
         );
         if (!ok) return;
         const prev = clone(state);
+        const now = Date.now();
         state = clone(DEFAULT_STATE);
-        saveState();
+        state.lists.forEach((l) => {
+          l.updatedAt = now;
+          l.tasks.forEach((t, i) => {
+            t.updatedAt = now;
+            t.doneAt = now;
+            t.movedAt = now;
+            t.order = i;
+          });
+        });
+        state.deletedTasks = {};
+        state.deletedLists = {};
+        saveState({ sync: true });
         renderAll(true);
         showToast("Standardplan wiederhergestellt", () => {
           state = prev;
-          saveState();
+          saveState({ sync: true });
           renderAll(true);
         });
       });
@@ -3521,6 +3816,783 @@
         }[m]));
       }
 
+      // =====================================================
+      // Real-Time Encrypted Sync (MQTT 3.1.1 over WSS + E2EE)
+      // =====================================================
+      const textEnc = new TextEncoder();
+      const textDec = new TextDecoder();
+
+      function normalizeSyncCode(raw) {
+        const cleaned = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (cleaned.length < 4) return "";
+        if (cleaned.startsWith("MAD") && cleaned.length > 3 && cleaned.length <= 12) {
+          return "MAD-" + cleaned.slice(3);
+        }
+        return cleaned.slice(0, 18);
+      }
+
+      function generateSyncCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const arr = new Uint8Array(5);
+        if (window.crypto && crypto.getRandomValues) {
+          crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        let body = "";
+        for (let i = 0; i < arr.length; i++) body += chars[arr[i] % chars.length];
+        return "MAD-" + body;
+      }
+
+      function loadSyncCfg() {
+        try {
+          const raw = store.get(SYNC_CFG_KEY);
+          if (!raw) return null;
+          const p = JSON.parse(raw);
+          if (!p || !p.code) return null;
+          return {
+            code: normalizeSyncCode(p.code),
+            name: String(p.name || "").slice(0, 20),
+            clientId: String(p.clientId || ("mf_" + uid())),
+            lastSyncAt: Number(p.lastSyncAt || 0)
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      let syncCfg = loadSyncCfg();
+      let syncStatus = "off"; // off | connecting | connected | error
+      let syncWs = null;
+      let syncCrypto = null; // { topic, key }
+      let syncPingTimer = null;
+      let syncReconnectTimer = null;
+      let syncReconnectDelay = 1500;
+      let syncPacketId = 1;
+      let syncHasReceivedInitial = false;
+      let syncManualClose = false;
+      let syncLastPublishedHash = "";
+      let syncRxBuf = new Uint8Array(0);
+
+      function saveSyncCfg() {
+        if (syncCfg) store.set(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+        else store.del(SYNC_CFG_KEY);
+      }
+
+      function bytesToB64(bytes) {
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function b64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function bytesToHex(bytes) {
+        return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function deriveSyncCrypto(code) {
+        const secret = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (!window.crypto || !crypto.subtle) {
+          throw new Error("WebCrypto unavailable");
+        }
+        const topicDigest = await crypto.subtle.digest("SHA-256", textEnc.encode("madridflow-topic-v1:" + secret));
+        const topicHex = bytesToHex(new Uint8Array(topicDigest)).slice(0, 24);
+        const baseKey = await crypto.subtle.importKey("raw", textEnc.encode("madridflow-key-v1:" + secret), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: textEnc.encode("madridflow-e2ee-salt-v1"), iterations: 100000, hash: "SHA-256" },
+          baseKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+        return { topic: "madridflow/v1/" + topicHex + "/state", key };
+      }
+
+      async function encryptSyncPayload(key, obj) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plain = textEnc.encode(JSON.stringify(obj));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain));
+        return "v1:" + bytesToB64(iv) + ":" + bytesToB64(ct);
+      }
+
+      async function decryptSyncPayload(key, str) {
+        if (typeof str !== "string" || !str.startsWith("v1:")) return null;
+        const parts = str.split(":");
+        if (parts.length !== 3) return null;
+        try {
+          const iv = b64ToBytes(parts[1]);
+          const ct = b64ToBytes(parts[2]);
+          const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+          return JSON.parse(textDec.decode(plain));
+        } catch {
+          return null;
+        }
+      }
+
+      // Minimal MQTT 3.1.1 binary packet helpers
+      function mqttLen(len) {
+        const out = [];
+        do {
+          let b = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) b |= 0x80;
+          out.push(b);
+        } while (len > 0);
+        return out;
+      }
+
+      function mqttStr(s) {
+        const b = textEnc.encode(s);
+        return [(b.length >> 8) & 0xff, b.length & 0xff, ...b];
+      }
+
+      function mqttConnectPkt(clientId) {
+        const vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 45];
+        const body = [...vh, ...mqttStr(clientId)];
+        return new Uint8Array([0x10, ...mqttLen(body.length), ...body]);
+      }
+
+      function mqttSubPkt(pid, topic) {
+        const body = [(pid >> 8) & 0xff, pid & 0xff, ...mqttStr(topic), 0x01];
+        return new Uint8Array([0x82, ...mqttLen(body.length), ...body]);
+      }
+
+      function mqttPubPkt(topic, payloadStr, retain = true, qos = 1, pid = 1) {
+        const tBytes = mqttStr(topic);
+        const pBytes = textEnc.encode(payloadStr);
+        const qosBytes = qos > 0 ? [(pid >> 8) & 0xff, pid & 0xff] : [];
+        const remLen = tBytes.length + qosBytes.length + pBytes.length;
+        const header = 0x30 | ((qos & 3) << 1) | (retain ? 0x01 : 0x00);
+        const pkt = new Uint8Array(1 + mqttLen(remLen).length + remLen);
+        let pos = 0;
+        pkt[pos++] = header;
+        const lb = mqttLen(remLen);
+        for (let i = 0; i < lb.length; i++) pkt[pos++] = lb[i];
+        pkt.set(tBytes, pos); pos += tBytes.length;
+        if (qosBytes.length) { pkt.set(qosBytes, pos); pos += qosBytes.length; }
+        pkt.set(pBytes, pos);
+        return pkt;
+      }
+
+      function mqttPubAckPkt(pid) {
+        return new Uint8Array([0x40, 0x02, (pid >> 8) & 0xff, pid & 0xff]);
+      }
+
+      function appendRxBytes(chunk) {
+        if (!syncRxBuf.length) {
+          syncRxBuf = chunk;
+          return;
+        }
+        const merged = new Uint8Array(syncRxBuf.length + chunk.length);
+        merged.set(syncRxBuf, 0);
+        merged.set(chunk, syncRxBuf.length);
+        syncRxBuf = merged;
+      }
+
+      function drainMqttPackets(onPacket) {
+        while (syncRxBuf.length >= 2) {
+          let pos = 1;
+          let mult = 1;
+          let remLen = 0;
+          let complete = false;
+          while (pos < syncRxBuf.length) {
+            const b = syncRxBuf[pos++];
+            remLen += (b & 127) * mult;
+            if ((b & 128) === 0) {
+              complete = true;
+              break;
+            }
+            mult *= 128;
+            if (mult > 128 * 128 * 128) return;
+          }
+          if (!complete || syncRxBuf.length < pos + remLen) return;
+          const header = syncRxBuf[0];
+          const body = syncRxBuf.subarray(pos, pos + remLen);
+          syncRxBuf = syncRxBuf.subarray(pos + remLen);
+          onPacket(header, body);
+        }
+      }
+
+      // Conflict-free LWW merge (lists + tasks + tombstones)
+      function getSyncSnapshot(summary = null) {
+        const cleanLists = state.lists.map((l) => ({
+          id: l.id,
+          shortName: l.shortName,
+          title: l.title,
+          subtitle: l.subtitle,
+          isoDate: l.isoDate,
+          locked: l.locked,
+          updatedAt: l.updatedAt || 0,
+          tasks: l.tasks.map((t, i) => ({
+            id: t.id,
+            title: t.title,
+            tag: t.tag,
+            time: t.time,
+            note: t.note,
+            url: t.url,
+            starred: t.starred,
+            done: t.done,
+            updatedAt: t.updatedAt || 0,
+            doneAt: t.doneAt || 0,
+            movedAt: t.movedAt || 0,
+            order: Number.isFinite(t.order) ? t.order : i
+          }))
+        }));
+        return {
+          v: 1,
+          senderId: syncCfg ? syncCfg.clientId : "anon",
+          senderName: syncCfg ? syncCfg.name : "",
+          sentAt: Date.now(),
+          summary,
+          data: {
+            lists: cleanLists,
+            deletedTasks: normalizeTombstones(state.deletedTasks),
+            deletedLists: normalizeTombstones(state.deletedLists)
+          }
+        };
+      }
+
+      function canonicalDataHash(data) {
+        return JSON.stringify({
+          lists: data.lists,
+          deletedTasks: Object.keys(data.deletedTasks || {}).sort().map((k) => [k, data.deletedTasks[k]]),
+          deletedLists: Object.keys(data.deletedLists || {}).sort().map((k) => [k, data.deletedLists[k]])
+        });
+      }
+
+      function mergeStates(localState, remoteData) {
+        const mergedDelTasks = normalizeTombstones(localState.deletedTasks);
+        Object.entries(normalizeTombstones(remoteData.deletedTasks)).forEach(([id, ts]) => {
+          mergedDelTasks[id] = Math.max(mergedDelTasks[id] || 0, ts);
+        });
+
+        const mergedDelLists = normalizeTombstones(localState.deletedLists);
+        Object.entries(normalizeTombstones(remoteData.deletedLists)).forEach(([id, ts]) => {
+          mergedDelLists[id] = Math.max(mergedDelLists[id] || 0, ts);
+        });
+
+        const listMap = new Map();
+        const ingestList = (l) => {
+          const prev = listMap.get(l.id);
+          if (!prev) {
+            listMap.set(l.id, {
+              id: l.id,
+              shortName: l.shortName,
+              title: l.title,
+              subtitle: l.subtitle,
+              isoDate: l.isoDate,
+              locked: Boolean(l.locked),
+              updatedAt: l.updatedAt || 0,
+              tasks: []
+            });
+          } else if ((l.updatedAt || 0) > (prev.updatedAt || 0)) {
+            prev.shortName = l.shortName;
+            prev.title = l.title;
+            prev.subtitle = l.subtitle;
+            prev.isoDate = l.isoDate;
+            prev.locked = Boolean(l.locked || prev.locked);
+            prev.updatedAt = l.updatedAt || 0;
+          }
+        };
+
+        localState.lists.forEach(ingestList);
+        (remoteData.lists || []).forEach(ingestList);
+
+        // Drop deleted lists (unless recreated later)
+        const survivingLists = [];
+        listMap.forEach((l) => {
+          const delTs = mergedDelLists[l.id] || 0;
+          if (!l.locked && delTs > 0 && delTs >= (l.updatedAt || 0)) return;
+          survivingLists.push(l);
+        });
+        if (!survivingLists.length) return clone(DEFAULT_STATE);
+
+        // Order: keep default locked order first, then any custom lists stably
+        const survivingIds = new Set(survivingLists.map((l) => l.id));
+        const fallbackListId = survivingLists[0].id;
+
+        // Merge tasks by ID with per-aspect timestamps
+        const taskMap = new Map();
+        const ingestTask = (listId, t, idx) => {
+          const norm = {
+            id: t.id,
+            title: t.title,
+            tag: t.tag,
+            time: t.time,
+            note: t.note,
+            url: t.url,
+            starred: Boolean(t.starred),
+            done: Boolean(t.done),
+            updatedAt: t.updatedAt || 0,
+            doneAt: t.doneAt || 0,
+            movedAt: t.movedAt || 0,
+            order: Number.isFinite(t.order) ? t.order : idx,
+            listId
+          };
+          const prev = taskMap.get(t.id);
+          if (!prev) {
+            taskMap.set(t.id, norm);
+            return;
+          }
+          const out = { ...prev };
+          if (norm.updatedAt > prev.updatedAt) {
+            out.title = norm.title;
+            out.tag = norm.tag;
+            out.time = norm.time;
+            out.note = norm.note;
+            out.url = norm.url;
+            out.starred = norm.starred;
+            out.updatedAt = norm.updatedAt;
+          }
+          if (norm.doneAt > prev.doneAt) {
+            out.done = norm.done;
+            out.doneAt = norm.doneAt;
+          }
+          if (norm.movedAt > prev.movedAt) {
+            out.listId = norm.listId;
+            out.order = norm.order;
+            out.movedAt = norm.movedAt;
+          }
+          taskMap.set(t.id, out);
+        };
+
+        localState.lists.forEach((l) => l.tasks.forEach((t, i) => ingestTask(l.id, t, i)));
+        (remoteData.lists || []).forEach((l) => (l.tasks || []).forEach((t, i) => ingestTask(l.id, t, i)));
+
+        const byList = new Map(survivingLists.map((l) => [l.id, []]));
+        taskMap.forEach((t) => {
+          const delTs = mergedDelTasks[t.id] || 0;
+          const newestTouch = Math.max(t.updatedAt, t.doneAt, t.movedAt);
+          if (delTs > 0 && delTs >= newestTouch) return;
+          const targetId = survivingIds.has(t.listId) ? t.listId : fallbackListId;
+          byList.get(targetId).push({
+            id: t.id,
+            title: t.title,
+            tag: t.tag,
+            time: t.time,
+            note: t.note,
+            url: t.url,
+            starred: t.starred,
+            done: t.done,
+            updatedAt: t.updatedAt,
+            doneAt: t.doneAt,
+            movedAt: t.movedAt,
+            order: t.order
+          });
+        });
+
+        survivingLists.forEach((l) => {
+          const arr = byList.get(l.id) || [];
+          arr.sort((a, b) => (a.order - b.order) || a.id.localeCompare(b.id));
+          l.tasks = arr;
+        });
+
+        return {
+          activeListId: survivingIds.has(localState.activeListId) ? localState.activeListId : fallbackListId,
+          settings: localState.settings,
+          deletedTasks: mergedDelTasks,
+          deletedLists: mergedDelLists,
+          lists: survivingLists
+        };
+      }
+
+      function renderSyncUI() {
+        const dot = $("sync-dot");
+        const barText = $("sync-bar-text");
+        const barRight = $("sync-bar-right");
+        const setupView = $("sync-setup-view");
+        const activeView = $("sync-active-view");
+        const panelDot = $("sync-panel-dot");
+        const panelStatus = $("sync-panel-status");
+        const panelSub = $("sync-panel-sub");
+
+        dot.className = "sync-dot";
+        panelDot.className = "sync-dot";
+
+        if (!syncCfg) {
+          barText.textContent = "Live-Sync mit Papa einrichten";
+          barRight.textContent = "Einrichten";
+          setupView.style.display = "block";
+          activeView.style.display = "none";
+          return;
+        }
+
+        setupView.style.display = "none";
+        activeView.style.display = "block";
+        $("sync-code-display").textContent = syncCfg.code;
+        if (document.activeElement !== $("sync-active-name")) {
+          $("sync-active-name").value = syncCfg.name || "";
+        }
+
+        const lastStr = syncCfg.lastSyncAt
+          ? new Date(syncCfg.lastSyncAt).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })
+          : "";
+
+        if (!navigator.onLine) {
+          dot.classList.add("error");
+          panelDot.classList.add("error");
+          barText.textContent = `Offline · Code ${syncCfg.code}`;
+          barRight.textContent = "Wartet";
+          panelStatus.textContent = "Offline – Änderungen werden gespeichert";
+          panelSub.textContent = "Sobald du wieder Netz hast, werden beide Handys automatisch abgeglichen.";
+        } else if (syncStatus === "connected") {
+          dot.classList.add("connected");
+          panelDot.classList.add("connected");
+          barText.textContent = `Live verbunden · ${syncCfg.code}`;
+          barRight.textContent = lastStr ? lastStr : "Aktiv";
+          panelStatus.textContent = "Live-Sync aktiv";
+          panelSub.textContent = lastStr
+            ? `Zuletzt abgeglichen um ${lastStr} Uhr · Ende-zu-Ende verschlüsselt.`
+            : "Ende-zu-Ende verschlüsselt über Live-Verbindung.";
+        } else if (syncStatus === "connecting") {
+          dot.classList.add("connecting");
+          panelDot.classList.add("connecting");
+          barText.textContent = `Verbinde Sync · ${syncCfg.code}`;
+          barRight.textContent = "…";
+          panelStatus.textContent = "Verbindung wird aufgebaut…";
+          panelSub.textContent = "Einen Moment – Synchronisation startet gleich.";
+        } else {
+          dot.classList.add("error");
+          panelDot.classList.add("error");
+          barText.textContent = `Sync pausiert · ${syncCfg.code}`;
+          barRight.textContent = "Retry";
+          panelStatus.textContent = "Verbindung unterbrochen";
+          panelSub.textContent = "Automatischer Neuversuch läuft – du kannst auch unten manuell abgleichen.";
+        }
+      }
+
+      async function publishSyncState(summary = null) {
+        if (!syncWs || syncWs.readyState !== WebSocket.OPEN || !syncCrypto || !syncCfg) return;
+        const snap = getSyncSnapshot(summary);
+        const hash = canonicalDataHash(snap.data);
+        try {
+          const encrypted = await encryptSyncPayload(syncCrypto.key, snap);
+          const pid = (syncPacketId++ % 65000) + 1;
+          syncWs.send(mqttPubPkt(syncCrypto.topic, encrypted, true, 1, pid));
+          syncLastPublishedHash = hash;
+          syncCfg.lastSyncAt = Date.now();
+          saveSyncCfg();
+          renderSyncUI();
+        } catch {}
+      }
+
+      function scheduleSyncPush(summary = null) {
+        if (summary) syncQueueSummary = summary;
+        if (!syncCfg) return;
+        clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(() => {
+          const s = syncQueueSummary;
+          syncQueueSummary = null;
+          publishSyncState(s);
+        }, 160);
+      }
+
+      async function handleIncomingSyncMessage(payloadStr) {
+        if (!syncCrypto || !syncCfg) return;
+        if (!payloadStr) {
+          // Broker has no retained state yet -> push ours immediately!
+          syncHasReceivedInitial = true;
+          await publishSyncState(null);
+          return;
+        }
+        const msg = await decryptSyncPayload(syncCrypto.key, payloadStr);
+        if (!msg || !msg.data || !Array.isArray(msg.data.lists)) return;
+
+        syncHasReceivedInitial = true;
+        const remoteHash = canonicalDataHash(msg.data);
+        const localBeforeHash = canonicalDataHash({
+          lists: state.lists,
+          deletedTasks: state.deletedTasks,
+          deletedLists: state.deletedLists
+        });
+
+        const merged = mergeStates(state, msg.data);
+        const mergedHash = canonicalDataHash({
+          lists: merged.lists,
+          deletedTasks: merged.deletedTasks,
+          deletedLists: merged.deletedLists
+        });
+
+        syncCfg.lastSyncAt = Date.now();
+        saveSyncCfg();
+
+        if (mergedHash !== localBeforeHash) {
+          state = normalizeState(merged);
+          store.set(STORAGE_KEY_V3, JSON.stringify(state));
+          renderAll(false);
+
+          if (msg.senderId !== syncCfg.clientId && msg.summary && msg.summary.title) {
+            const who = msg.senderName ? msg.senderName + ": " : "Sync: ";
+            const t = msg.summary.title.length > 28 ? msg.summary.title.slice(0, 26) + "…" : msg.summary.title;
+            const labels = {
+              check: `„${t}“ erledigt`,
+              uncheck: `„${t}“ wieder offen`,
+              add: `„${t}“ hinzugefügt`,
+              edit: `„${t}“ bearbeitet`,
+              delete: `„${t}“ gelöscht`,
+              move: `„${t}“ → ${msg.summary.target || ""}`
+            };
+            showToast(who + (labels[msg.summary.type] || `„${t}“ aktualisiert`));
+          }
+        }
+
+        if (mergedHash !== remoteHash) {
+          await publishSyncState(null);
+        } else {
+          syncLastPublishedHash = mergedHash;
+          renderSyncUI();
+        }
+      }
+
+      function stopSyncConnection() {
+        clearInterval(syncPingTimer); syncPingTimer = null;
+        clearTimeout(syncReconnectTimer); syncReconnectTimer = null;
+        clearTimeout(syncPushTimer); syncPushTimer = null;
+        if (syncWs) {
+          syncManualClose = true;
+          try { syncWs.close(); } catch {}
+          syncWs = null;
+        }
+        syncRxBuf = new Uint8Array(0);
+      }
+
+      async function connectSync() {
+        if (!syncCfg || !syncCfg.code) return;
+        stopSyncConnection();
+        syncManualClose = false;
+        syncHasReceivedInitial = false;
+
+        if (!navigator.onLine) {
+          syncStatus = "error";
+          renderSyncUI();
+          return;
+        }
+
+        syncStatus = "connecting";
+        renderSyncUI();
+
+        try {
+          if (!syncCrypto || syncCrypto.code !== syncCfg.code) {
+            const derived = await deriveSyncCrypto(syncCfg.code);
+            syncCrypto = { ...derived, code: syncCfg.code };
+          }
+        } catch {
+          syncStatus = "error";
+          renderSyncUI();
+          showToast("Verschlüsselung nicht verfügbar");
+          return;
+        }
+
+        try {
+          const ws = new WebSocket(MQTT_BROKER_URL, ["mqtt"]);
+          ws.binaryType = "arraybuffer";
+          syncWs = ws;
+
+          ws.onopen = () => {
+            if (ws !== syncWs) return;
+            syncRxBuf = new Uint8Array(0);
+            ws.send(mqttConnectPkt(syncCfg.clientId + "_" + Math.random().toString(36).slice(2, 6)));
+          };
+
+          ws.onmessage = (e) => {
+            if (ws !== syncWs) return;
+            appendRxBytes(new Uint8Array(e.data));
+            drainMqttPackets((header, body) => {
+              const type = header >> 4;
+              if (type === 2) {
+                // CONNACK
+                if (body.length >= 2 && body[1] === 0) {
+                  syncStatus = "connected";
+                  syncReconnectDelay = 1500;
+                  renderSyncUI();
+                  const pid = (syncPacketId++ % 65000) + 1;
+                  ws.send(mqttSubPkt(pid, syncCrypto.topic));
+                  clearInterval(syncPingTimer);
+                  syncPingTimer = setInterval(() => {
+                    if (syncWs && syncWs.readyState === WebSocket.OPEN) {
+                      syncWs.send(new Uint8Array([0xc0, 0x00])); // PINGREQ
+                    }
+                  }, 25000);
+                  // If broker has no retained message for this brand-new room, push ours shortly
+                  setTimeout(() => {
+                    if (!syncHasReceivedInitial && syncWs === ws && ws.readyState === WebSocket.OPEN) {
+                      publishSyncState(null);
+                    }
+                  }, 1400);
+                } else {
+                  syncStatus = "error";
+                  renderSyncUI();
+                }
+              } else if (type === 3) {
+                // PUBLISH
+                const qos = (header >> 1) & 3;
+                if (body.length < 2) return;
+                const tlen = (body[0] << 8) | body[1];
+                let pos = 2 + tlen;
+                if (qos > 0) {
+                  if (body.length < pos + 2) return;
+                  const pid = (body[pos] << 8) | body[pos + 1];
+                  pos += 2;
+                  ws.send(mqttPubAckPkt(pid));
+                }
+                const payloadStr = textDec.decode(body.subarray(pos));
+                handleIncomingSyncMessage(payloadStr);
+              }
+            });
+          };
+
+          ws.onerror = () => {
+            if (ws !== syncWs) return;
+            syncStatus = "error";
+            renderSyncUI();
+          };
+
+          ws.onclose = () => {
+            if (ws !== syncWs) return;
+            clearInterval(syncPingTimer); syncPingTimer = null;
+            syncWs = null;
+            if (!syncManualClose && syncCfg) {
+              syncStatus = navigator.onLine ? "error" : "error";
+              renderSyncUI();
+              clearTimeout(syncReconnectTimer);
+              syncReconnectTimer = setTimeout(() => {
+                syncReconnectDelay = Math.min(30000, syncReconnectDelay * 1.8);
+                connectSync();
+              }, syncReconnectDelay);
+            }
+          };
+        } catch {
+          syncStatus = "error";
+          renderSyncUI();
+        }
+      }
+
+      function activateSync(code, name = "", isNewRoom = false) {
+        const normalized = normalizeSyncCode(code);
+        if (!normalized) {
+          showToast("Bitte gültigen Code eingeben");
+          return false;
+        }
+        syncCfg = {
+          code: normalized,
+          name: String(name || syncCfg?.name || "").trim().slice(0, 20),
+          clientId: syncCfg?.clientId || ("mf_" + uid()),
+          lastSyncAt: 0
+        };
+        syncCrypto = null;
+        saveSyncCfg();
+        renderSyncUI();
+        connectSync();
+        if (isNewRoom) {
+          showToast(`Live-Sync aktiv (${normalized})`);
+        } else {
+          showToast(`Mit ${normalized} verbunden`);
+        }
+        return true;
+      }
+
+      $("btn-sync-create").addEventListener("click", () => {
+        const name = $("sync-setup-name").value.trim();
+        activateSync(generateSyncCode(), name, true);
+      });
+
+      $("sync-join-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = $("sync-join-code").value.trim();
+        const name = $("sync-setup-name").value.trim();
+        if (activateSync(code, name, false)) {
+          $("sync-join-code").value = "";
+        }
+      });
+
+      $("sync-active-name").addEventListener("input", (e) => {
+        if (!syncCfg) return;
+        syncCfg.name = e.target.value.trim().slice(0, 20);
+        saveSyncCfg();
+      });
+
+      $("btn-sync-copy-code").addEventListener("click", async () => {
+        if (!syncCfg) return;
+        try {
+          await navigator.clipboard.writeText(syncCfg.code);
+        } catch {}
+        showToast(`Code ${syncCfg.code} kopiert`);
+      });
+
+      $("btn-sync-invite").addEventListener("click", async () => {
+        if (!syncCfg) return;
+        const base = location.origin + location.pathname;
+        const inviteUrl = `${base}#sync=${encodeURIComponent(syncCfg.code)}`;
+        const shareText = `Hier ist unser gemeinsamer Madrid-Trip Planer (synchronisiert live auf beiden Handys):\n${inviteUrl}\nCode: ${syncCfg.code}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "madridFlow. Live-Sync", text: shareText });
+            return;
+          } catch {}
+        }
+        try {
+          await navigator.clipboard.writeText(inviteUrl);
+          showToast("Einladungslink kopiert");
+        } catch {
+          showToast(`Code: ${syncCfg.code}`);
+        }
+      });
+
+      $("btn-sync-now").addEventListener("click", () => {
+        if (!syncCfg) return;
+        if (syncWs && syncWs.readyState === WebSocket.OPEN) {
+          publishSyncState(null);
+          showToast("Synchronisiert");
+        } else {
+          syncReconnectDelay = 1500;
+          connectSync();
+        }
+      });
+
+      $("btn-sync-disconnect").addEventListener("click", async () => {
+        const ok = await askConfirm(
+          "Live-Sync trennen?",
+          "Deine lokalen Punkte bleiben erhalten – nur die Live-Verbindung wird auf diesem Gerät beendet.",
+          "Trennen"
+        );
+        if (!ok) return;
+        stopSyncConnection();
+        syncCfg = null;
+        syncCrypto = null;
+        syncStatus = "off";
+        saveSyncCfg();
+        renderSyncUI();
+        showToast("Sync getrennt");
+      });
+
+      // Handle #sync=CODE invite link
+      function checkHashSyncInvite() {
+        const hash = location.hash || "";
+        const m = hash.match(/[#&]sync=([A-Za-z0-9_-]+)/);
+        if (m && m[1]) {
+          const inviteCode = decodeURIComponent(m[1]);
+          try {
+            history.replaceState(null, "", location.pathname + location.search);
+          } catch {}
+          activateSync(inviteCode, "", false);
+          return true;
+        }
+        return false;
+      }
+
+      window.addEventListener("online", () => {
+        if (syncCfg) connectSync();
+      });
+
       // Support shortcut query param (?tab=day1 / ?tab=pack)
       const params = new URLSearchParams(window.location.search);
       const requestedTab = params.get("tab");
@@ -3551,14 +4623,20 @@
         if (!document.hidden) {
           renderCountdown();
           fetchWeather(false);
+          if (syncCfg && (!syncWs || syncWs.readyState !== WebSocket.OPEN)) {
+            connectSync();
+          }
         }
       });
 
       // Boot
       applyTheme();
       updateOnlineBanner();
+      renderSyncUI();
       renderAll(true);
       fetchWeather(false);
+      const joinedFromHash = checkHashSyncInvite();
+      if (!joinedFromHash && syncCfg) connectSync();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(positionIndicator);
       }
