@@ -41,6 +41,12 @@
   ],
   "shortcuts": [
     {
+      "name": "Alles auf einen Blick",
+      "short_name": "Alles",
+      "url": "./?tab=all",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Tag 1 · Anreise & Zentrum",
       "short_name": "Sa 02.01",
       "url": "./?tab=day1",
@@ -53,15 +59,9 @@
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Tag 3 · Stadien & Retiro",
-      "short_name": "Mo 04.01",
-      "url": "./?tab=day3",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Packliste & Essentials",
-      "short_name": "Packliste",
-      "url": "./?tab=pack",
+      "name": "Tag 4 · Letzter Tag & Rückflug",
+      "short_name": "Di 05.01",
+      "url": "./?tab=day4",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     }
   ]

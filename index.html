@@ -1432,6 +1432,147 @@
       line-height: 1.5;
     }
 
+    /* All-in-One Grouped Overview ("Alles") */
+    .group-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .group-header {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .group-toggle {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .group-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .group-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .group-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .group-title {
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .group-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      line-height: 1.3;
+    }
+
+    .group-progress {
+      height: 3px;
+      width: 100%;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .group-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s var(--ease-spring);
+    }
+
+    .group-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .group-add-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.18s var(--ease-spring);
+    }
+
+    @media (pointer: coarse) {
+      .group-add-btn { width: 36px; height: 36px; }
+    }
+
+    .group-add-btn:active { transform: scale(0.9); }
+
+    .group-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+
+    .group-empty {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      padding: 10px 14px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      text-align: center;
+    }
+
     /* FAB */
     .fab {
       position: fixed;
@@ -2003,6 +2144,10 @@
 
       <form id="task-form">
         <div class="field">
+          <label for="f-list">Tag / Liste</label>
+          <select class="select" id="f-list"></select>
+        </div>
+        <div class="field">
           <label for="f-title">Titel</label>
           <input class="input" id="f-title" placeholder="z. B. Retiro-Park oder Ticket abholen" maxlength="120" required />
         </div>
@@ -2258,6 +2403,8 @@
       const THEME_KEY = "madridFlow_theme";
       const WEATHER_KEY = "madridFlow_v3_weather";
       const SYNC_CFG_KEY = "madridFlow_sync_cfg";
+      const DAY4_MIG_KEY = "madridFlow_mig_day4_2300";
+      const ALL_VIEW_ID = "__all__";
       const MQTT_BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
       const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
       const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -2341,13 +2488,15 @@
           {
             id: "day4",
             shortName: "Di 05.01",
-            title: "Tag 4 · Rückflug nach Wien",
-            subtitle: "11:00 Uhr wieder zurück in Wien",
+            title: "Tag 4 · Letzter Tag & Rückflug",
+            subtitle: "Zeit in Madrid bis ca. 15:00 · Ankunft in Wien um 23:00",
             isoDate: "2027-01-05",
             locked: true,
             tasks: [
-              { id: "d4-1", title: "Check-out Hotel Sardinero & Fahrt zum Flughafen", tag: "Logistik", time: "Früh", note: "Puffer für Sicherheitskontrolle einplanen · Reisepass/Ausweis checken.", url: "Aeropuerto Adolfo Suarez Madrid-Barajas", starred: true, done: false },
-              { id: "d4-2", title: "Rückflug & Ankunft in Wien", tag: "Logistik", time: "11:00", note: "11:00 Uhr wieder in Wien.", url: "", starred: false, done: false }
+              { id: "d4-1", title: "Check-out & Gepäck im Hotel Sardinero lassen", tag: "Logistik", time: "Morgens", note: "Gepäck einfach bis zur Abfahrt zum Flughafen an der Rezeption deponieren.", url: "Hotel Sardinero Madrid", starred: false, done: false },
+              { id: "d4-2", title: "Letzter Spaziergang, Souvenirs & Mittagessen", tag: "Food", time: "10–14:30 Uhr", note: "Entspannter Abschluss rund um Alonso Martínez, Chueca oder Mercado de San Miguel (Tapas).", url: "Mercado de San Miguel Madrid", starred: false, done: false },
+              { id: "d4-3", title: "Gepäck holen & Fahrt zum Flughafen", tag: "Logistik", time: "~15:00", note: "Metro L10 + L8 (~40 Min) · Puffer für Sicherheitskontrolle einplanen · Ausweis checken.", url: "Aeropuerto Adolfo Suarez Madrid-Barajas", starred: true, done: false },
+              { id: "d4-4", title: "Rückflug & Ankunft in Wien", tag: "Logistik", time: "23:00", note: "23:00 Uhr (11 Uhr abends) wieder zurück in Wien.", url: "", starred: false, done: false }
             ]
           },
           {
@@ -2414,7 +2563,7 @@
               : []
           }));
         if (!lists.length) return clone(DEFAULT_STATE);
-        const activeExists = lists.some((l) => l.id === raw.activeListId);
+        const activeExists = raw.activeListId === ALL_VIEW_ID || lists.some((l) => l.id === raw.activeListId);
         return {
           activeListId: activeExists ? raw.activeListId : lists[0].id,
           settings: {
@@ -2450,6 +2599,49 @@
       }
 
       let state = loadState();
+      const collapsedGroups = new Set();
+
+      // One-time safe migration: update Tuesday (day4) to 15:00 free time / 23:00 Wien arrival
+      function migrateDay4ToEveningReturn() {
+        if (store.get(DAY4_MIG_KEY)) return false;
+        const d4 = state.lists.find((l) => l.id === "day4");
+        if (!d4) {
+          store.set(DAY4_MIG_KEY, "1");
+          return false;
+        }
+        const looksOld =
+          (d4.subtitle || "").includes("11:00") ||
+          d4.tasks.some((t) => t.id === "d4-2" && t.time === "11:00");
+        if (looksOld) {
+          const now = Date.now();
+          const def4 = DEFAULT_STATE.lists.find((l) => l.id === "day4");
+          const oldDoneMap = Object.fromEntries(d4.tasks.map((t) => [t.id, Boolean(t.done)]));
+          const customExtra = d4.tasks.filter((t) => !["d4-1", "d4-2", "d4-3", "d4-4"].includes(t.id));
+          d4.title = def4.title;
+          d4.subtitle = def4.subtitle;
+          d4.updatedAt = now;
+          d4.tasks = [
+            ...def4.tasks.map((t, i) => ({
+              ...clone(t),
+              done: t.id === "d4-3" ? Boolean(oldDoneMap["d4-1"]) : (t.id === "d4-4" ? Boolean(oldDoneMap["d4-2"]) : false),
+              updatedAt: now,
+              doneAt: now,
+              movedAt: now,
+              order: i
+            })),
+            ...customExtra.map((t, i) => ({
+              ...t,
+              order: def4.tasks.length + i
+            }))
+          ];
+          store.set(STORAGE_KEY_V3, JSON.stringify(state));
+          store.set(DAY4_MIG_KEY, "1");
+          return true;
+        }
+        store.set(DAY4_MIG_KEY, "1");
+        return false;
+      }
+      const didMigrateDay4 = migrateDay4ToEveningReturn();
       let filter = "all";
       let searchOpen = false;
       let searchQuery = "";
@@ -2550,7 +2742,7 @@
         const el = $("trip-countdown");
         const now = new Date();
         const depart = new Date("2027-01-02T04:15:00+01:00");
-        const returnHome = new Date("2027-01-05T11:00:00+01:00");
+        const returnHome = new Date("2027-01-05T23:00:00+01:00");
         const todayIso = getMadridTodayIso();
 
         if (now < depart) {
@@ -2754,32 +2946,46 @@
       $("w-refresh").addEventListener("click", () => fetchWeather(true));
 
       // Active List
+      function isAllView() {
+        return state.activeListId === ALL_VIEW_ID;
+      }
+
       function getActiveList() {
+        if (isAllView()) return null;
         return state.lists.find((l) => l.id === state.activeListId) || state.lists[0];
       }
 
-      // Tabs (with keyboard arrows + ResizeObserver)
+      // Tabs (with "Alles" all-in-one tab + keyboard arrows + ResizeObserver)
       function renderTabs() {
         const container = $("tabs-container");
         container.querySelectorAll(".tab-btn").forEach((el) => el.remove());
         const todayIso = getMadridTodayIso();
+        const totalOpen = state.lists.reduce((sum, l) => sum + l.tasks.filter((t) => !t.done).length, 0);
 
-        state.lists.forEach((list, idx) => {
-          const openCount = list.tasks.filter((t) => !t.done).length;
-          const isActive = list.id === state.activeListId;
-          const isToday = list.isoDate && list.isoDate === todayIso;
+        const tabItems = [
+          { id: ALL_VIEW_ID, label: "Alles", count: totalOpen, isToday: false },
+          ...state.lists.map((list) => ({
+            id: list.id,
+            label: list.shortName,
+            count: list.tasks.filter((t) => !t.done).length,
+            isToday: Boolean(list.isoDate && list.isoDate === todayIso)
+          }))
+        ];
+
+        tabItems.forEach((item, idx) => {
+          const isActive = item.id === state.activeListId;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "tab-btn" + (isActive ? " active" : "");
-          btn.dataset.id = list.id;
+          btn.dataset.id = item.id;
           btn.setAttribute("role", "tab");
           btn.setAttribute("aria-selected", String(isActive));
           btn.setAttribute("tabindex", isActive ? "0" : "-1");
-          btn.innerHTML = `${isToday ? '<span class="tab-today-dot" aria-label="Heute"></span>' : ""}<span>${escapeHtml(list.shortName)}</span><span class="tab-count">${openCount}</span>`;
+          btn.innerHTML = `${item.isToday ? '<span class="tab-today-dot" aria-label="Heute"></span>' : ""}<span>${escapeHtml(item.label)}</span><span class="tab-count">${item.count}</span>`;
 
           btn.addEventListener("click", () => {
-            if (state.activeListId === list.id) return;
-            state.activeListId = list.id;
+            if (state.activeListId === item.id) return;
+            state.activeListId = item.id;
             expandedId = null;
             saveState();
             renderAll(true);
@@ -2833,6 +3039,16 @@
         $("total-pct").textContent = `${pct}%`;
         $("total-ring-wrap").setAttribute("aria-label", `Gesamtfortschritt ${pct} Prozent (${allDone} von ${allTasks.length} erledigt)`);
 
+        if (isAllView()) {
+          $("day-title").textContent = "Alles auf einen Blick";
+          $("day-sub").textContent = "Alle Tage & Packliste untereinander · Tippe eine Überschrift zum Einklappen";
+          $("day-ratio").textContent = `${allDone}/${allTasks.length}`;
+          $("day-bar").style.width = `${pct}%`;
+          $("btn-edit-list").style.visibility = "hidden";
+          return;
+        }
+
+        $("btn-edit-list").style.visibility = "visible";
         const list = getActiveList();
         const done = list.tasks.filter((t) => t.done).length;
         const total = list.tasks.length;
@@ -2885,21 +3101,26 @@
       }
 
       // Tasks
+      function matchesActiveFilter(task, q) {
+        if (filter === "open" && task.done) return false;
+        if (filter === "done" && !task.done) return false;
+        if (filter === "starred" && !task.starred) return false;
+        if (q) {
+          const hay = `${task.title} ${task.tag} ${task.time} ${task.note} ${task.url}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }
+
       function getVisibleEntries() {
         const activeList = getActiveList();
         const q = searchOpen ? searchQuery.trim().toLowerCase() : "";
-        const sourceLists = q && searchAllLists ? state.lists : [activeList];
+        const sourceLists = isAllView() || (q && searchAllLists) ? state.lists : [activeList];
         const entries = [];
 
         sourceLists.forEach((list) => {
           list.tasks.forEach((task, realIdx) => {
-            if (filter === "open" && task.done) return;
-            if (filter === "done" && !task.done) return;
-            if (filter === "starred" && !task.starred) return;
-            if (q) {
-              const hay = `${task.title} ${task.tag} ${task.time} ${task.note} ${task.url}`.toLowerCase();
-              if (!hay.includes(q)) return;
-            }
+            if (!matchesActiveFilter(task, q)) return;
             entries.push({ list, task, realIdx });
           });
         });
@@ -2911,12 +3132,333 @@
         return entries;
       }
 
+      function buildTaskItemElement({ list, task, realIdx }, idx, { isFiltered, showOriginBadge, animateStagger, rootContainer }) {
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        const card = document.createElement("article");
+        const isExpanded = expandedId === task.id;
+        card.className =
+          "task-card" +
+          (task.done ? " done" : "") +
+          (isExpanded ? " expanded" : "") +
+          (animateStagger ? " stagger" : "");
+        if (animateStagger) {
+          card.style.animationDelay = `${Math.min(idx * 22, 190)}ms`;
+        }
+
+        const mapLink = getTaskMapsOrUrl(task, list);
+        const otherLists = state.lists.filter((l) => l.id !== list.id);
+        const moveButtonsHtml = otherLists
+          .map((l) => `<button type="button" class="mini-btn" data-move="${escapeHtml(l.id)}">→ ${escapeHtml(l.shortName)}</button>`)
+          .join("");
+
+        const canReorder = !isFiltered;
+        const detailsId = `details-${task.id}`;
+
+        card.innerHTML = `
+          <div class="task-row">
+            <button type="button" class="check-btn" aria-pressed="${String(task.done)}" aria-label="${task.done ? "Als offen markieren: " : "Abhaken: "}${escapeHtml(task.title)}">
+              <svg class="check-svg" viewBox="0 0 16 16" aria-hidden="true">
+                <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.8"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="task-toggle" aria-expanded="${String(isExpanded)}" aria-controls="${escapeHtml(detailsId)}">
+              <div class="task-title-line">
+                <span class="task-title">${escapeHtml(task.title)}</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+              <div class="task-badges">
+                ${task.starred ? '<span class="tag tag-star">★ Wichtig</span>' : ""}
+                ${showOriginBadge ? `<span class="tag tag-origin">${escapeHtml(list.shortName)}</span>` : ""}
+                ${task.tag ? `<span class="tag">${escapeHtml(task.tag)}</span>` : ""}
+                ${task.time ? `<span class="tag tag-time">${escapeHtml(task.time)}</span>` : ""}
+              </div>
+            </button>
+          </div>
+          <div class="task-expand" id="${escapeHtml(detailsId)}">
+            <div class="task-expand-inner">
+              <div class="task-details">
+                <div class="task-note-slot"></div>
+                ${otherLists.length ? `<div class="move-row"><span class="move-label">Verschieben:</span>${moveButtonsHtml}</div>` : ""}
+                <div class="action-row">
+                  <div class="action-group">
+                    ${mapLink ? `<a class="mini-btn" href="${escapeHtml(mapLink.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mapLink.label)}</a>` : ""}
+                    <button type="button" class="mini-btn ${task.starred ? "active" : ""}" data-act="star" aria-pressed="${String(task.starred)}">${task.starred ? "★ Wichtig" : "☆ Wichtig"}</button>
+                    ${canReorder ? `<button type="button" class="mini-btn" data-act="up" aria-label="Nach oben" title="Nach oben" ${realIdx === 0 ? "disabled" : ""}>↑</button>` : ""}
+                    ${canReorder ? `<button type="button" class="mini-btn" data-act="down" aria-label="Nach unten" title="Nach unten" ${realIdx === list.tasks.length - 1 ? "disabled" : ""}>↓</button>` : ""}
+                    <button type="button" class="mini-btn" data-act="edit">Bearbeiten</button>
+                  </div>
+                  <button type="button" class="mini-btn danger" data-act="del">Löschen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const noteSlot = card.querySelector(".task-note-slot");
+        if (task.note) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "task-note";
+          appendSafeNoteContent(noteDiv, task.note);
+          noteSlot.replaceWith(noteDiv);
+        } else {
+          noteSlot.remove();
+        }
+
+        card.querySelector(".check-btn").addEventListener("click", () => {
+          const wasDone = list.tasks.every((t) => t.done);
+          const now = Date.now();
+          task.done = !task.done;
+          task.doneAt = now;
+          vibrate(task.done ? 14 : 8);
+          saveState({
+            sync: true,
+            summary: { type: task.done ? "check" : "uncheck", title: task.title }
+          });
+
+          const checkBtn = card.querySelector(".check-btn");
+          checkBtn.setAttribute("aria-pressed", String(task.done));
+          checkBtn.setAttribute("aria-label", `${task.done ? "Als offen markieren: " : "Abhaken: "}${task.title}`);
+          card.classList.toggle("done", task.done);
+
+          // Live update group header if in All-in-One view
+          const grpRatio = card.closest(".group-section")?.querySelector("[data-group-ratio]");
+          const grpFill = card.closest(".group-section")?.querySelector("[data-group-fill]");
+          if (grpRatio || grpFill) {
+            const gDone = list.tasks.filter((t) => t.done).length;
+            const gTotal = list.tasks.length;
+            if (grpRatio) grpRatio.textContent = `${gDone}/${gTotal}`;
+            if (grpFill) grpFill.style.width = `${gTotal ? Math.round((gDone / gTotal) * 100) : 0}%`;
+          }
+
+          renderTabs();
+          renderProgress();
+
+          if (!wasDone && list.tasks.length > 0 && list.tasks.every((t) => t.done)) {
+            showToast(`${list.shortName} komplett erledigt!`);
+          }
+
+          if (filter !== "all" || state.settings.sortDoneLast) {
+            setTimeout(() => renderTasks(false), 240);
+          }
+        });
+
+        const toggleBtn = card.querySelector(".task-toggle");
+        toggleBtn.addEventListener("click", () => {
+          const willExpand = expandedId !== task.id;
+          expandedId = willExpand ? task.id : null;
+          rootContainer.querySelectorAll(".task-card").forEach((c) => {
+            if (c !== card) {
+              c.classList.remove("expanded");
+              const b = c.querySelector(".task-toggle");
+              if (b) b.setAttribute("aria-expanded", "false");
+            }
+          });
+          card.classList.toggle("expanded", willExpand);
+          toggleBtn.setAttribute("aria-expanded", String(willExpand));
+        });
+
+        card.querySelectorAll("[data-move]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetList = state.lists.find((l) => l.id === btn.dataset.move);
+            if (!targetList) return;
+            card.classList.add("leaving");
+            setTimeout(() => {
+              const now = Date.now();
+              list.tasks = list.tasks.filter((t) => t.id !== task.id);
+              task.order = targetList.tasks.length;
+              task.movedAt = now;
+              targetList.tasks.push(task);
+              expandedId = null;
+              saveState({
+                sync: true,
+                summary: { type: "move", title: task.title, target: targetList.shortName }
+              });
+              renderAll(false);
+              showToast(`Verschoben nach ${targetList.shortName}`, () => {
+                const undoNow = Date.now();
+                targetList.tasks = targetList.tasks.filter((t) => t.id !== task.id);
+                task.order = realIdx;
+                task.movedAt = undoNow;
+                list.tasks.splice(realIdx, 0, task);
+                saveState({ sync: true });
+                renderAll(false);
+              });
+            }, 200);
+          });
+        });
+
+        card.querySelectorAll("[data-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.act;
+            const now = Date.now();
+            if (act === "star") {
+              task.starred = !task.starred;
+              task.updatedAt = now;
+              vibrate(8);
+              saveState({ sync: true });
+              renderTasks(false);
+            } else if (act === "up" && realIdx > 0) {
+              [list.tasks[realIdx - 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx - 1]];
+              list.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
+              saveState({ sync: true });
+              renderTasks(false);
+            } else if (act === "down" && realIdx < list.tasks.length - 1) {
+              [list.tasks[realIdx + 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx + 1]];
+              list.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
+              saveState({ sync: true });
+              renderTasks(false);
+            } else if (act === "edit") {
+              openTaskModal(list, task);
+            } else if (act === "del") {
+              card.classList.add("leaving");
+              setTimeout(() => {
+                const snapshot = clone(task);
+                const delNow = Date.now();
+                list.tasks.splice(realIdx, 1);
+                state.deletedTasks = state.deletedTasks || {};
+                state.deletedTasks[snapshot.id] = delNow;
+                if (expandedId === task.id) expandedId = null;
+                saveState({
+                  sync: true,
+                  summary: { type: "delete", title: snapshot.title }
+                });
+                renderAll(false);
+                showToast("Punkt gelöscht", () => {
+                  if (state.deletedTasks) delete state.deletedTasks[snapshot.id];
+                  snapshot.updatedAt = Date.now();
+                  snapshot.movedAt = Date.now();
+                  list.tasks.splice(realIdx, 0, snapshot);
+                  saveState({ sync: true });
+                  renderAll(false);
+                });
+              }, 200);
+            }
+          });
+        });
+
+        li.appendChild(card);
+        return li;
+      }
+
       function renderTasks(animateStagger = false) {
         const container = $("task-list");
         container.innerHTML = "";
-        const activeList = getActiveList();
         const q = searchOpen ? searchQuery.trim() : "";
+        const qLower = q.toLowerCase();
         const isFiltered = filter !== "all" || Boolean(q) || state.settings.sortDoneLast;
+
+        if (isAllView()) {
+          container.className = "group-list";
+          const todayIso = getMadridTodayIso();
+          let anyRendered = false;
+          let runningIdx = 0;
+
+          state.lists.forEach((list) => {
+            let entries = list.tasks
+              .map((task, realIdx) => ({ list, task, realIdx }))
+              .filter(({ task }) => matchesActiveFilter(task, qLower));
+
+            if (state.settings.sortDoneLast) {
+              entries.sort((a, b) => Number(a.task.done) - Number(b.task.done));
+            }
+
+            // Skip empty groups while filtering/searching
+            if ((filter !== "all" || q) && !entries.length) return;
+            anyRendered = true;
+
+            const done = list.tasks.filter((t) => t.done).length;
+            const total = list.tasks.length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const isCollapsed = !q && collapsedGroups.has(list.id);
+            const isToday = list.isoDate && list.isoDate === todayIso;
+
+            const sectionLi = document.createElement("li");
+            sectionLi.className = "group-section" + (isCollapsed ? " collapsed" : "");
+
+            const header = document.createElement("div");
+            header.className = "group-header";
+            header.innerHTML = `
+              <button type="button" class="group-toggle" aria-expanded="${String(!isCollapsed)}">
+                <svg class="group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+                <div class="group-meta">
+                  <div class="group-title-line">
+                    <span class="group-title">${escapeHtml(list.title)}</span>
+                    ${isToday ? '<span class="tag tag-star">Heute</span>' : ""}
+                  </div>
+                  ${list.subtitle ? `<div class="group-sub">${escapeHtml(list.subtitle)}</div>` : ""}
+                  <div class="group-progress" aria-hidden="true">
+                    <div class="group-progress-fill" data-group-fill style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </button>
+              <div class="group-actions">
+                <span class="tag tag-time" data-group-ratio>${done}/${total}</span>
+                <button type="button" class="group-add-btn" aria-label="Punkt zu ${escapeHtml(list.shortName)} hinzufügen" title="Punkt hinzufügen">+</button>
+              </div>
+            `;
+
+            header.querySelector(".group-toggle").addEventListener("click", (e) => {
+              const nowCollapsed = !sectionLi.classList.contains("collapsed");
+              sectionLi.classList.toggle("collapsed", nowCollapsed);
+              e.currentTarget.setAttribute("aria-expanded", String(!nowCollapsed));
+              if (nowCollapsed) collapsedGroups.add(list.id);
+              else collapsedGroups.delete(list.id);
+            });
+
+            header.querySelector(".group-add-btn").addEventListener("click", () => {
+              openTaskModal(list, null);
+            });
+
+            const itemsUl = document.createElement("ul");
+            itemsUl.className = "group-items";
+
+            if (!entries.length) {
+              const emptyLi = document.createElement("li");
+              emptyLi.className = "group-empty";
+              emptyLi.textContent = "Noch keine Punkte in dieser Liste.";
+              itemsUl.appendChild(emptyLi);
+            } else {
+              entries.forEach((entry) => {
+                itemsUl.appendChild(
+                  buildTaskItemElement(entry, runningIdx++, {
+                    isFiltered,
+                    showOriginBadge: false,
+                    animateStagger,
+                    rootContainer: container
+                  })
+                );
+              });
+            }
+
+            sectionLi.appendChild(header);
+            sectionLi.appendChild(itemsUl);
+            container.appendChild(sectionLi);
+          });
+
+          if (!anyRendered) {
+            const li = document.createElement("li");
+            li.className = "empty-state";
+            li.textContent = q
+              ? `Keine Treffer für „${q}“.`
+              : filter === "done"
+                ? "Noch nichts abgehakt."
+                : filter === "open"
+                  ? "Alles komplett erledigt!"
+                  : "Noch keine wichtigen Punkte (★) markiert.";
+            container.appendChild(li);
+          }
+          return;
+        }
+
+        // Single-List Mode
+        container.className = "task-list";
+        const activeList = getActiveList();
         const visible = getVisibleEntries();
 
         if (!visible.length) {
@@ -2932,207 +3474,16 @@
           return;
         }
 
-        visible.forEach(({ list, task, realIdx }, idx) => {
-          const li = document.createElement("li");
-          li.className = "task-item";
-
-          const card = document.createElement("article");
-          const isExpanded = expandedId === task.id;
-          card.className =
-            "task-card" +
-            (task.done ? " done" : "") +
-            (isExpanded ? " expanded" : "") +
-            (animateStagger ? " stagger" : "");
-          if (animateStagger) {
-            card.style.animationDelay = `${Math.min(idx * 24, 190)}ms`;
-          }
-
-          const showOriginBadge = q && searchAllLists && list.id !== activeList.id;
-          const mapLink = getTaskMapsOrUrl(task, list);
-          const otherLists = state.lists.filter((l) => l.id !== list.id);
-          const moveButtonsHtml = otherLists
-            .map((l) => `<button type="button" class="mini-btn" data-move="${escapeHtml(l.id)}">→ ${escapeHtml(l.shortName)}</button>`)
-            .join("");
-
-          const canReorder = !isFiltered;
-          const detailsId = `details-${task.id}`;
-
-          card.innerHTML = `
-            <div class="task-row">
-              <button type="button" class="check-btn" aria-pressed="${String(task.done)}" aria-label="${task.done ? "Als offen markieren: " : "Abhaken: "}${escapeHtml(task.title)}">
-                <svg class="check-svg" viewBox="0 0 16 16" aria-hidden="true">
-                  <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.8"></polyline>
-                </svg>
-              </button>
-              <button type="button" class="task-toggle" aria-expanded="${String(isExpanded)}" aria-controls="${escapeHtml(detailsId)}">
-                <div class="task-title-line">
-                  <span class="task-title">${escapeHtml(task.title)}</span>
-                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </div>
-                <div class="task-badges">
-                  ${task.starred ? '<span class="tag tag-star">★ Wichtig</span>' : ""}
-                  ${showOriginBadge ? `<span class="tag tag-origin">${escapeHtml(list.shortName)}</span>` : ""}
-                  ${task.tag ? `<span class="tag">${escapeHtml(task.tag)}</span>` : ""}
-                  ${task.time ? `<span class="tag tag-time">${escapeHtml(task.time)}</span>` : ""}
-                </div>
-              </button>
-            </div>
-            <div class="task-expand" id="${escapeHtml(detailsId)}">
-              <div class="task-expand-inner">
-                <div class="task-details">
-                  <div class="task-note-slot"></div>
-                  ${otherLists.length ? `<div class="move-row"><span class="move-label">Verschieben:</span>${moveButtonsHtml}</div>` : ""}
-                  <div class="action-row">
-                    <div class="action-group">
-                      ${mapLink ? `<a class="mini-btn" href="${escapeHtml(mapLink.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mapLink.label)}</a>` : ""}
-                      <button type="button" class="mini-btn ${task.starred ? "active" : ""}" data-act="star" aria-pressed="${String(task.starred)}">${task.starred ? "★ Wichtig" : "☆ Wichtig"}</button>
-                      ${canReorder ? `<button type="button" class="mini-btn" data-act="up" aria-label="Nach oben" title="Nach oben" ${realIdx === 0 ? "disabled" : ""}>↑</button>` : ""}
-                      ${canReorder ? `<button type="button" class="mini-btn" data-act="down" aria-label="Nach unten" title="Nach unten" ${realIdx === list.tasks.length - 1 ? "disabled" : ""}>↓</button>` : ""}
-                      <button type="button" class="mini-btn" data-act="edit">Bearbeiten</button>
-                    </div>
-                    <button type="button" class="mini-btn danger" data-act="del">Löschen</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-
-          const noteSlot = card.querySelector(".task-note-slot");
-          if (task.note) {
-            const noteDiv = document.createElement("div");
-            noteDiv.className = "task-note";
-            appendSafeNoteContent(noteDiv, task.note);
-            noteSlot.replaceWith(noteDiv);
-          } else {
-            noteSlot.remove();
-          }
-
-          card.querySelector(".check-btn").addEventListener("click", () => {
-            const wasDone = list.tasks.every((t) => t.done);
-            const now = Date.now();
-            task.done = !task.done;
-            task.doneAt = now;
-            vibrate(task.done ? 14 : 8);
-            saveState({
-              sync: true,
-              summary: { type: task.done ? "check" : "uncheck", title: task.title }
-            });
-
-            const checkBtn = card.querySelector(".check-btn");
-            checkBtn.setAttribute("aria-pressed", String(task.done));
-            checkBtn.setAttribute("aria-label", `${task.done ? "Als offen markieren: " : "Abhaken: "}${task.title}`);
-            card.classList.toggle("done", task.done);
-
-            renderTabs();
-            renderProgress();
-
-            if (!wasDone && list.tasks.length > 0 && list.tasks.every((t) => t.done)) {
-              showToast(`${list.shortName} komplett erledigt!`);
-            }
-
-            if (filter !== "all" || state.settings.sortDoneLast) {
-              setTimeout(() => renderTasks(false), 240);
-            }
-          });
-
-          const toggleBtn = card.querySelector(".task-toggle");
-          toggleBtn.addEventListener("click", () => {
-            const willExpand = expandedId !== task.id;
-            expandedId = willExpand ? task.id : null;
-            container.querySelectorAll(".task-card").forEach((c) => {
-              if (c !== card) {
-                c.classList.remove("expanded");
-                const b = c.querySelector(".task-toggle");
-                if (b) b.setAttribute("aria-expanded", "false");
-              }
-            });
-            card.classList.toggle("expanded", willExpand);
-            toggleBtn.setAttribute("aria-expanded", String(willExpand));
-          });
-
-          card.querySelectorAll("[data-move]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const targetList = state.lists.find((l) => l.id === btn.dataset.move);
-              if (!targetList) return;
-              card.classList.add("leaving");
-              setTimeout(() => {
-                const now = Date.now();
-                list.tasks = list.tasks.filter((t) => t.id !== task.id);
-                task.order = targetList.tasks.length;
-                task.movedAt = now;
-                targetList.tasks.push(task);
-                expandedId = null;
-                saveState({
-                  sync: true,
-                  summary: { type: "move", title: task.title, target: targetList.shortName }
-                });
-                renderAll(false);
-                showToast(`Verschoben nach ${targetList.shortName}`, () => {
-                  const undoNow = Date.now();
-                  targetList.tasks = targetList.tasks.filter((t) => t.id !== task.id);
-                  task.order = realIdx;
-                  task.movedAt = undoNow;
-                  list.tasks.splice(realIdx, 0, task);
-                  saveState({ sync: true });
-                  renderAll(false);
-                });
-              }, 200);
-            });
-          });
-
-          card.querySelectorAll("[data-act]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const act = btn.dataset.act;
-              const now = Date.now();
-              if (act === "star") {
-                task.starred = !task.starred;
-                task.updatedAt = now;
-                vibrate(8);
-                saveState({ sync: true });
-                renderTasks(false);
-              } else if (act === "up" && realIdx > 0) {
-                [list.tasks[realIdx - 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx - 1]];
-                list.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
-                saveState({ sync: true });
-                renderTasks(false);
-              } else if (act === "down" && realIdx < list.tasks.length - 1) {
-                [list.tasks[realIdx + 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx + 1]];
-                list.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
-                saveState({ sync: true });
-                renderTasks(false);
-              } else if (act === "edit") {
-                openTaskModal(list, task);
-              } else if (act === "del") {
-                card.classList.add("leaving");
-                setTimeout(() => {
-                  const snapshot = clone(task);
-                  const delNow = Date.now();
-                  list.tasks.splice(realIdx, 1);
-                  state.deletedTasks = state.deletedTasks || {};
-                  state.deletedTasks[snapshot.id] = delNow;
-                  if (expandedId === task.id) expandedId = null;
-                  saveState({
-                    sync: true,
-                    summary: { type: "delete", title: snapshot.title }
-                  });
-                  renderAll(false);
-                  showToast("Punkt gelöscht", () => {
-                    if (state.deletedTasks) delete state.deletedTasks[snapshot.id];
-                    snapshot.updatedAt = Date.now();
-                    snapshot.movedAt = Date.now();
-                    list.tasks.splice(realIdx, 0, snapshot);
-                    saveState({ sync: true });
-                    renderAll(false);
-                  });
-                }, 200);
-              }
-            });
-          });
-
-          li.appendChild(card);
-          container.appendChild(li);
+        visible.forEach((entry, idx) => {
+          const showOriginBadge = Boolean(q && searchAllLists && entry.list.id !== activeList.id);
+          container.appendChild(
+            buildTaskItemElement(entry, idx, {
+              isFiltered,
+              showOriginBadge,
+              animateStagger,
+              rootContainer: container
+            })
+          );
         });
       }
 
@@ -3303,7 +3654,13 @@
 
       // Task Modal
       function openTaskModal(list = null, task = null) {
-        const targetList = list || getActiveList();
+        const targetList = list || getActiveList() || state.lists[0];
+        const listSelect = $("f-list");
+        listSelect.innerHTML = state.lists
+          .map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`)
+          .join("");
+        listSelect.value = targetList.id;
+
         editingTaskRef = task ? { listId: targetList.id, taskId: task.id } : null;
         $("task-modal-title").textContent = task ? "Punkt bearbeiten" : "Neuer Punkt";
         $("f-title").value = task ? task.title : "";
@@ -3316,7 +3673,7 @@
         setTimeout(() => $("f-title").focus(), 120);
       }
 
-      $("btn-new-task").addEventListener("click", () => openTaskModal(getActiveList(), null));
+      $("btn-new-task").addEventListener("click", () => openTaskModal(getActiveList() || state.lists[0], null));
 
       // IME-safe Enter handling for single-line fields inside forms happens natively,
       // and we also guard submit cleanly.
@@ -3324,6 +3681,8 @@
         e.preventDefault();
         const title = $("f-title").value.trim();
         if (!title) { $("f-title").focus(); return; }
+        const chosenListId = $("f-list").value;
+        const chosenList = state.lists.find((l) => l.id === chosenListId) || state.lists[0];
 
         const payload = {
           title,
@@ -3336,25 +3695,30 @@
 
         const now = Date.now();
         if (editingTaskRef) {
-          const list = state.lists.find((l) => l.id === editingTaskRef.listId);
-          const t = list && list.tasks.find((x) => x.id === editingTaskRef.taskId);
+          const origList = state.lists.find((l) => l.id === editingTaskRef.listId);
+          const t = origList && origList.tasks.find((x) => x.id === editingTaskRef.taskId);
           if (t) {
             Object.assign(t, payload, { updatedAt: now });
+            if (chosenList && origList && chosenList.id !== origList.id) {
+              origList.tasks = origList.tasks.filter((x) => x.id !== t.id);
+              t.order = chosenList.tasks.length;
+              t.movedAt = now;
+              chosenList.tasks.push(t);
+            }
           }
           showToast("Änderung gespeichert");
           saveState({ sync: true, summary: { type: "edit", title } });
         } else {
-          const list = getActiveList();
-          list.tasks.push({
+          chosenList.tasks.push({
             id: uid(),
             ...payload,
             done: false,
             updatedAt: now,
             doneAt: now,
             movedAt: now,
-            order: list.tasks.length
+            order: chosenList.tasks.length
           });
-          showToast("Punkt hinzugefügt");
+          showToast(`Zu ${chosenList.shortName} hinzugefügt`);
           saveState({ sync: true, summary: { type: "add", title } });
         }
 
@@ -3376,7 +3740,10 @@
       }
 
       $("btn-add-list").addEventListener("click", () => openListModal(null));
-      $("btn-edit-list").addEventListener("click", () => openListModal(getActiveList()));
+      $("btn-edit-list").addEventListener("click", () => {
+        const list = getActiveList();
+        if (list) openListModal(list);
+      });
 
       $("list-form").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -3458,7 +3825,7 @@
 
       // Export / Backup / App & Infos Dialog
       function buildExportText() {
-        const listsToExport = exportScope === "day" ? [getActiveList()] : state.lists;
+        const listsToExport = isAllView() || exportScope === "all" ? state.lists : [getActiveList()];
         return listsToExport
           .map((l) => {
             const head = `*${l.title.toUpperCase()}*`;
@@ -4197,7 +4564,10 @@
         });
 
         return {
-          activeListId: survivingIds.has(localState.activeListId) ? localState.activeListId : fallbackListId,
+          activeListId:
+            localState.activeListId === ALL_VIEW_ID || survivingIds.has(localState.activeListId)
+              ? localState.activeListId
+              : fallbackListId,
           settings: localState.settings,
           deletedTasks: mergedDelTasks,
           deletedLists: mergedDelLists,
@@ -4593,13 +4963,16 @@
         if (syncCfg) connectSync();
       });
 
-      // Support shortcut query param (?tab=day1 / ?tab=pack)
+      // Support shortcut query param (?tab=all / ?tab=day1 / ?tab=pack)
       const params = new URLSearchParams(window.location.search);
       const requestedTab = params.get("tab");
-      if (requestedTab && state.lists.some((l) => l.id === requestedTab)) {
+      if (requestedTab === "all" || requestedTab === ALL_VIEW_ID) {
+        state.activeListId = ALL_VIEW_ID;
+        saveState();
+      } else if (requestedTab && state.lists.some((l) => l.id === requestedTab)) {
         state.activeListId = requestedTab;
         saveState();
-      } else {
+      } else if (!isAllView()) {
         // Smart auto-jump to today's trip day if it matches (without overwriting on manual switches during same session)
         const todayIso = getMadridTodayIso();
         const todayList = state.lists.find((l) => l.isoDate === todayIso);
@@ -4637,6 +5010,7 @@
       fetchWeather(false);
       const joinedFromHash = checkHashSyncInvite();
       if (!joinedFromHash && syncCfg) connectSync();
+      if (didMigrateDay4 && syncCfg) scheduleSyncPush();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(positionIndicator);
       }
