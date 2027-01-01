@@ -1,0 +1,3568 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("madridFlow_theme");
+        const metaCS = document.querySelector('meta[name="color-scheme"]');
+        if (saved === "light" || saved === "dark") {
+          metaCS.content = saved;
+          document.documentElement.setAttribute("data-theme", saved);
+        } else {
+          metaCS.content = "light dark";
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+        }
+      } catch {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <meta name="description" content="Minimalistischer Madrid-Trip Planer (02.–05.01.) mit Live-Wetter, Offline-Support und Packliste." />
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" id="meta-theme-dark" />
+  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" id="meta-theme-light" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="madridFlow" />
+  <meta property="og:title" content="madridFlow. – Madrid-Trip Planer" />
+  <meta property="og:description" content="Hotel Sardinero · 02.–05.01. · Live-Wetter, Checklisten & Offline-PWA." />
+  <meta property="og:type" content="website" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+  <title>madridFlow.</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Palette primitives */
+      --bg-light: #f4f4f5;
+      --surface-light: #ffffff;
+      --surface-2-light: #f0f0f2;
+      --surface-hover-light: #e5e5e9;
+      --border-light: rgba(9, 9, 11, 0.10);
+      --border-strong-light: rgba(9, 9, 11, 0.24);
+      --text-light: #09090b;
+      --text-muted-light: #52525b;
+      --text-dim-light: #64646e;
+      --accent-light: #09090b;
+      --accent-inv-light: #ffffff;
+      --danger-light: #b91c1c;
+      --danger-bg-light: rgba(185, 28, 28, 0.08);
+      --ok-light: #15803d;
+      --shadow-light: 0 12px 32px rgba(0, 0, 0, 0.10);
+
+      --bg-dark: #09090b;
+      --surface-dark: #121216;
+      --surface-2-dark: #1b1b21;
+      --surface-hover-dark: #25252d;
+      --border-dark: rgba(255, 255, 255, 0.10);
+      --border-strong-dark: rgba(255, 255, 255, 0.24);
+      --text-dark: #fafafa;
+      --text-muted-dark: #a1a1aa;
+      --text-dim-dark: #8e8e98;
+      --accent-dark: #fafafa;
+      --accent-inv-dark: #09090b;
+      --danger-dark: #ff6b6b;
+      --danger-bg-dark: rgba(255, 107, 107, 0.12);
+      --ok-dark: #4ade80;
+      --shadow-dark: 0 14px 44px rgba(0, 0, 0, 0.52);
+
+      /* Default light fallback for older browsers */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --surface-hover: var(--surface-hover-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --text-muted: var(--text-muted-light);
+      --text-dim: var(--text-dim-light);
+      --accent: var(--accent-light);
+      --accent-inv: var(--accent-inv-light);
+      --danger: var(--danger-light);
+      --danger-bg: var(--danger-bg-light);
+      --ok: var(--ok-light);
+      --shadow: var(--shadow-light);
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --target-size: 32px;
+      --focus-ring: 2px solid var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --surface-hover: var(--surface-hover-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --text-muted: var(--text-muted-dark);
+        --text-dim: var(--text-dim-dark);
+        --accent: var(--accent-dark);
+        --accent-inv: var(--accent-inv-dark);
+        --danger: var(--danger-dark);
+        --danger-bg: var(--danger-bg-dark);
+        --ok: var(--ok-dark);
+        --shadow: var(--shadow-dark);
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --text-dim: light-dark(var(--text-dim-light), var(--text-dim-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-inv: light-dark(var(--accent-inv-light), var(--accent-inv-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --shadow: light-dark(var(--shadow-light), var(--shadow-dark));
+      }
+    }
+
+    /* Fallback if light-dark() is unsupported while data-theme is explicitly pinned */
+    :root[data-theme="dark"] {
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-2: var(--surface-2-dark);
+      --surface-hover: var(--surface-hover-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --text: var(--text-dark);
+      --text-muted: var(--text-muted-dark);
+      --text-dim: var(--text-dim-dark);
+      --accent: var(--accent-dark);
+      --accent-inv: var(--accent-inv-dark);
+      --danger: var(--danger-dark);
+      --danger-bg: var(--danger-bg-dark);
+      --ok: var(--ok-dark);
+      --shadow: var(--shadow-dark);
+    }
+
+    :root[data-theme="light"] {
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --surface-hover: var(--surface-hover-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --text-muted: var(--text-muted-light);
+      --text-dim: var(--text-dim-light);
+      --accent: var(--accent-light);
+      --accent-inv: var(--accent-inv-light);
+      --danger: var(--danger-light);
+      --danger-bg: var(--danger-bg-light);
+      --ok: var(--ok-light);
+      --shadow: var(--shadow-light);
+    }
+
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :root {
+        --border: CanvasText;
+        --border-strong: CanvasText;
+        --focus-ring: 2px solid Highlight;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      accent-color: var(--accent);
+      scrollbar-color: var(--border-strong) transparent;
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      overflow-wrap: break-word;
+      transition: background-color 0.3s var(--ease-spring), color 0.3s var(--ease-spring);
+    }
+
+    /* Accessible Focus Ring */
+    :where(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding:
+        max(16px, calc(env(safe-area-inset-top, 0px) + 12px))
+        max(14px, env(safe-area-inset-right, 0px))
+        max(118px, calc(env(safe-area-inset-bottom, 0px) + 104px))
+        max(14px, env(safe-area-inset-left, 0px));
+    }
+
+    /* Theme icon switching without JS flicker */
+    #theme-icon .icon-sun { display: none; }
+    #theme-icon .icon-moon { display: inline; }
+    :root[data-theme="dark"] #theme-icon .icon-sun { display: inline; }
+    :root[data-theme="dark"] #theme-icon .icon-moon { display: none; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      width: 44px;
+      height: 44px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 3;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s var(--ease-spring);
+    }
+
+    .ring-pct {
+      position: absolute;
+      font-size: 10.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s, border-color 0.2s;
+    }
+
+    @media (max-width: 360px) {
+      .brand-text h1 { font-size: 18px; }
+      .header-actions { gap: 4px; }
+      .icon-btn { width: 34px; height: 34px; }
+      .ring-wrap { width: 40px; height: 40px; }
+      .ring-wrap svg { width: 40px; height: 40px; }
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    @media (hover: hover) {
+      .icon-btn:hover {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+      }
+      .icon-btn[aria-pressed="true"]:hover {
+        background: var(--accent);
+        opacity: 0.92;
+      }
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (pointer: coarse) {
+      .icon-btn {
+        width: 42px;
+        height: 42px;
+      }
+      .header-actions {
+        gap: 5px;
+      }
+    }
+
+    /* Offline badge */
+    .offline-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .offline-banner.show {
+      display: flex;
+    }
+
+    .offline-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      flex-shrink: 0;
+    }
+
+    /* Weather Card */
+    .weather-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      transition: border-color 0.25s, background-color 0.3s var(--ease-spring);
+    }
+
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .weather-main-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+      font: inherit;
+    }
+
+    .weather-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .weather-icon-box svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .weather-temps { min-width: 0; }
+
+    .weather-headline {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .weather-big {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-desc {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .weather-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .weather-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .weather-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-dim);
+      transition: transform 0.3s var(--ease-spring), color 0.2s;
+    }
+
+    .weather-card.expanded .weather-chevron {
+      transform: rotate(180deg);
+      color: var(--text);
+    }
+
+    .weather-refresh {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s;
+    }
+
+    @media (pointer: coarse) {
+      .weather-refresh { width: 42px; height: 42px; }
+    }
+
+    .weather-refresh:active { transform: scale(0.9); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .weather-refresh.spinning svg {
+        animation: spin 0.8s linear infinite;
+      }
+      .dot-live {
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .weather-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 650;
+      font-size: 11px;
+    }
+
+    .dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .dot-live.offline {
+      background: var(--text-dim);
+      animation: none;
+    }
+
+    .weather-expand {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s var(--ease-spring);
+    }
+
+    .weather-card.expanded .weather-expand {
+      grid-template-rows: 1fr;
+    }
+
+    .weather-expand-inner {
+      overflow: hidden;
+    }
+
+    .weather-detail-content {
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hourly-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 390px) {
+      .hourly-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .hourly-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hourly-time {
+      font-size: 10.5px;
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+
+    .hourly-icon svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hourly-temp {
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .hourly-rain {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .sun-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+
+    .sun-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sun-item svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Tabs with sliding pill */
+    .tabs-shell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .tabs-scroll {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      flex: 1 1 0%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .tab-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      background: var(--accent);
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.35s var(--ease-spring), width 0.35s var(--ease-spring);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-indicator { transition: none; }
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 13px;
+      min-block-size: 36px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.25s var(--ease-spring);
+      letter-spacing: -0.01em;
+    }
+
+    @media (pointer: coarse) {
+      .tab-btn {
+        min-block-size: 40px;
+      }
+    }
+
+    .tab-btn.active { color: var(--accent-inv); }
+
+    .tab-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-today-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+
+    .add-list-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s var(--ease-spring), background-color 0.2s, border-color 0.2s;
+    }
+
+    .add-list-btn:active { transform: scale(0.92); }
+
+    /* Search Drawer */
+    .search-shell {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s var(--ease-spring), margin-bottom 0.26s var(--ease-spring);
+      margin-bottom: 0;
+    }
+
+    .search-shell.open {
+      grid-template-rows: 1fr;
+      margin-bottom: 12px;
+    }
+
+    .search-inner {
+      overflow: hidden;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 6px 10px 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-dim);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      min-block-size: 34px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-scope-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .search-scope-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    /* Day Summary */
+    .day-meta {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .day-meta-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .day-title {
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .day-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.38;
+      text-wrap: pretty;
+    }
+
+    .day-progress-bar {
+      height: 4px;
+      width: 100%;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .day-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.45s var(--ease-spring);
+    }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      min-block-size: var(--target-size);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease-spring);
+    }
+
+    @media (max-width: 430px) {
+      .filters { gap: 5px; }
+      .chip { padding: 6px 9.5px; font-size: 11.5px; }
+    }
+
+    .chip.active, .chip[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    .chip:active { transform: scale(0.95); }
+
+    .text-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 6px 8px;
+      min-block-size: var(--target-size);
+      border-radius: 8px;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    @media (hover: hover) {
+      .text-link-btn:hover {
+        color: var(--text);
+        background: var(--surface);
+      }
+    }
+
+    /* Tasks */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .task-item {
+      list-style: none;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: transform 0.25s var(--ease-spring), border-color 0.22s, opacity 0.24s, background-color 0.22s;
+      overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .task-card.stagger {
+        animation: taskEnter 0.34s var(--ease-spring) backwards;
+      }
+    }
+
+    @keyframes taskEnter {
+      from { opacity: 0; transform: translateY(9px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .task-card.leaving {
+      opacity: 0;
+      transform: translateX(22px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .task-card.done {
+      opacity: 0.66;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 13px;
+    }
+
+    .check-btn {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border-radius: 7px;
+      border: 1.8px solid var(--border-strong);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.22s var(--ease-spring), border-color 0.22s, transform 0.2s var(--ease-spring);
+    }
+
+    /* Extended hit target for comfortable mobile tapping */
+    .check-btn::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+    }
+
+    .check-btn:active { transform: scale(0.86); }
+
+    .task-card.done .check-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .task-card.done .check-btn {
+        animation: pop 0.3s var(--ease-spring);
+      }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.84); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .check-svg {
+      width: 13px;
+      height: 13px;
+      stroke: var(--accent-inv);
+      fill: none;
+      stroke-width: 2.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .check-path {
+      stroke-dasharray: 22;
+      stroke-dashoffset: 22;
+      transition: stroke-dashoffset 0.28s var(--ease-spring) 0.04s;
+    }
+
+    .task-card.done .check-path { stroke-dashoffset: 0; }
+
+    .task-toggle {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .task-title-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      transition: color 0.22s;
+      text-wrap: pretty;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .tag-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+    }
+
+    .tag-star {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    .tag-origin {
+      border-style: dashed;
+      color: var(--text-dim);
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      margin-top: 3px;
+      transition: transform 0.3s var(--ease-spring), color 0.2s;
+    }
+
+    .task-card.expanded .chevron {
+      transform: rotate(180deg);
+      color: var(--text);
+    }
+
+    .task-expand {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s var(--ease-spring);
+    }
+
+    .task-card.expanded .task-expand { grid-template-rows: 1fr; }
+    .task-expand-inner { overflow: hidden; }
+
+    .task-details {
+      padding: 0 13px 13px 47px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 400px) {
+      .task-details {
+        padding-left: 13px;
+      }
+    }
+
+    .task-note {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-wrap: pretty;
+    }
+
+    .task-note a {
+      color: var(--text);
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .move-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .move-label {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--text-dim);
+      margin-right: 2px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 6px 10px;
+      min-block-size: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      transition: transform 0.18s var(--ease-spring), background-color 0.2s, border-color 0.2s;
+    }
+
+    @media (pointer: coarse) {
+      .mini-btn {
+        min-block-size: 38px;
+        padding: 7px 11px;
+      }
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      .mini-btn:not(:disabled):hover {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .mini-btn:not(:disabled):active { transform: scale(0.94); }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .mini-btn.active {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: max(18px, calc((100vw - 680px) / 2 + 16px), env(safe-area-inset-right, 0px));
+      bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+      min-block-size: 52px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-inv);
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.24s var(--ease-spring), opacity 0.2s;
+      z-index: 40;
+    }
+
+    .fab:active { transform: scale(0.93); }
+
+    /* Native <dialog> Bottom Sheets */
+    dialog.sheet-dialog {
+      position: fixed;
+      inset: 0;
+      width: min(560px, calc(100vw - 20px));
+      max-width: none;
+      max-height: min(88dvh, 780px);
+      margin: auto auto max(10px, env(safe-area-inset-bottom, 0px)) auto;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+      will-change: transform;
+      overscroll-behavior: contain;
+    }
+
+    dialog.sheet-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.sheet-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.sheet-dialog {
+        opacity: 0;
+        transform: translateY(36px) scale(0.985);
+        transition:
+          opacity 0.24s var(--ease-spring),
+          transform 0.32s var(--ease-spring),
+          display 0.32s,
+          overlay 0.32s;
+        transition-behavior: allow-discrete;
+      }
+
+      dialog.sheet-dialog[open] {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      @starting-style {
+        dialog.sheet-dialog[open] {
+          opacity: 0;
+          transform: translateY(36px) scale(0.985);
+        }
+      }
+
+      dialog.sheet-dialog::backdrop {
+        opacity: 0;
+        transition:
+          opacity 0.24s var(--ease-spring),
+          display 0.24s,
+          overlay 0.24s;
+        transition-behavior: allow-discrete;
+      }
+
+      dialog.sheet-dialog[open]::backdrop {
+        opacity: 1;
+      }
+
+      @starting-style {
+        dialog.sheet-dialog[open]::backdrop {
+          opacity: 0;
+        }
+      }
+    }
+
+    .sheet-body {
+      padding: 18px 18px max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+    }
+
+    .sheet-drag-zone {
+      padding: 14px 18px 10px;
+      margin: -18px -18px 10px;
+      cursor: grab;
+      touch-action: pan-x;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sheet-drag-zone:active { cursor: grabbing; }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4.5px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+      transition: width 0.2s var(--ease-spring), background-color 0.2s;
+    }
+
+    dialog.dragging .sheet-handle,
+    .sheet-drag-zone:active .sheet-handle {
+      width: 52px;
+      background: var(--text-muted);
+    }
+
+    .sheet-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-body h1,
+    .sheet-body h2 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .sheet-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (pointer: coarse) {
+      .sheet-close-x { width: 40px; height: 40px; }
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-block-size: 42px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      min-block-size: 38px;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 390px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .sheet-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-actions .spacer {
+      margin-right: auto;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 16px;
+      min-block-size: 42px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.18s var(--ease-spring), opacity 0.2s, background-color 0.2s;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    .btn.danger {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .btn.full { width: 100%; }
+    .btn:active { transform: scale(0.95); }
+
+    .export-preview {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 230px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    .panel-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-box + .panel-box {
+      margin-top: 10px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .panel-note {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-muted);
+      text-wrap: pretty;
+    }
+
+    .panel-note strong { color: var(--text); }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 390px) {
+      .panel-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-row strong {
+      font-weight: 700;
+    }
+
+    .info-row a {
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+    }
+
+    .confirm-msg {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-wrap: pretty;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 74px));
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s var(--ease-spring), opacity 0.24s var(--ease-spring);
+      z-index: 90;
+      width: calc(100% - 32px);
+      max-width: 440px;
+    }
+
+    .toast-wrap.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+
+    .toast-btn {
+      border: none;
+      background: rgba(128, 128, 128, 0.28);
+      color: inherit;
+      padding: 6px 11px;
+      min-block-size: 32px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="ring-wrap" role="img" id="total-ring-wrap" aria-label="Gesamtfortschritt 0 Prozent">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="ring-bg" cx="22" cy="22" r="18"></circle>
+            <circle class="ring-fg" id="total-ring" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"></circle>
+          </svg>
+          <span class="ring-pct" id="total-pct" aria-hidden="true">0%</span>
+        </div>
+        <div class="brand-text">
+          <h1>madridFlow.</h1>
+          <p class="brand-sub" id="trip-countdown">Hotel Sardinero · 02.–05.01.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-search-toggle" aria-label="Suchen" aria-pressed="false" title="Suchen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-export" aria-label="Teilen, Backup und App-Infos" title="Teilen, Backup &amp; App">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Farbschema wechseln" title="Dark / Light Mode">
+          <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="icon-sun">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </g>
+            <g class="icon-moon">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="offline-banner" id="offline-banner" role="status">
+      <span class="offline-dot" aria-hidden="true"></span>
+      <span>Offline-Modus · Deine Änderungen werden lokal gespeichert.</span>
+    </div>
+
+    <!-- Live Weather Card -->
+    <section class="weather-card" id="weather-card" aria-label="Wetter in Madrid">
+      <div class="weather-top">
+        <button type="button" class="weather-main-btn" id="w-toggle" aria-expanded="false" aria-controls="weather-expand">
+          <div class="weather-icon-box" id="w-icon" aria-hidden="true"></div>
+          <div class="weather-temps">
+            <div class="weather-headline">
+              <span class="weather-big" id="w-temp">--°</span>
+              <span class="weather-desc" id="w-desc">Lade Wetter…</span>
+            </div>
+            <div class="weather-sub" id="w-sub">Madrid · Open-Meteo Live</div>
+          </div>
+        </button>
+        <div class="weather-controls">
+          <svg class="weather-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+          <button type="button" class="weather-refresh" id="w-refresh" aria-label="Wetter jetzt aktualisieren" title="Wetter aktualisieren">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="weather-footer">
+        <span class="weather-pill">
+          <span class="dot-live" id="w-live-dot" aria-hidden="true"></span>
+          <span id="w-day-pill">Tagesprognose wird geladen</span>
+        </span>
+        <span id="w-timer">Auto-Update alle 2h</span>
+      </div>
+
+      <div class="weather-expand" id="weather-expand">
+        <div class="weather-expand-inner">
+          <div class="weather-detail-content">
+            <div class="hourly-strip" id="w-hourly"></div>
+            <div class="sun-row" id="w-sun-row"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs-shell" aria-label="Reisetage und Listen">
+      <div class="tabs-scroll" id="tabs-container" role="tablist" aria-label="Tage">
+        <div class="tab-indicator" id="tab-indicator" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="add-list-btn" id="btn-add-list" aria-label="Neue Liste erstellen" title="Neue Liste erstellen">+</button>
+    </nav>
+
+    <!-- Search Drawer -->
+    <div class="search-shell" id="search-shell">
+      <div class="search-inner">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <label for="search-input" class="visually-hidden">Einträge durchsuchen</label>
+          <input type="search" class="search-input" id="search-input" placeholder="Suche z. B. Palast, Metro, Tickets…" autocomplete="off" />
+          <button type="button" class="search-scope-btn" id="search-scope" aria-pressed="true" title="In allen Listen suchen">Alle Tage</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Day Meta -->
+    <section class="day-meta" aria-live="polite">
+      <div class="day-meta-top">
+        <div>
+          <h2 class="day-title" id="day-title"></h2>
+          <p class="day-sub" id="day-sub"></p>
+        </div>
+        <div class="tag tag-time" id="day-ratio">0/0</div>
+      </div>
+      <div class="day-progress-bar" aria-hidden="true">
+        <div class="day-progress-fill" id="day-bar" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- Filter Toolbar -->
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter">
+        <button type="button" class="chip active" data-filter="all" aria-pressed="true">Alle</button>
+        <button type="button" class="chip" data-filter="open" aria-pressed="false">Offen</button>
+        <button type="button" class="chip" data-filter="done" aria-pressed="false">Erledigt</button>
+        <button type="button" class="chip" data-filter="starred" aria-pressed="false">★ Wichtig</button>
+      </div>
+      <button type="button" class="text-link-btn" id="btn-edit-list" aria-label="Liste bearbeiten">Bearbeiten</button>
+    </div>
+
+    <!-- Tasks -->
+    <main id="main-content">
+      <ul class="task-list" id="task-list"></ul>
+    </main>
+  </div>
+
+  <!-- FAB -->
+  <button type="button" class="fab" id="btn-new-task">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Neuer Punkt
+  </button>
+
+  <!-- Task Dialog -->
+  <dialog class="sheet-dialog" id="task-modal" closedby="any" aria-labelledby="task-modal-title">
+    <div class="sheet-body">
+      <div class="sheet-drag-zone" data-drag-handle>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header-row">
+          <h1 id="task-modal-title">Neuer Punkt</h1>
+          <button type="button" class="sheet-close-x" data-close-dialog="task-modal" aria-label="Schließen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <form id="task-form">
+        <div class="field">
+          <label for="f-title">Titel</label>
+          <input class="input" id="f-title" placeholder="z. B. Retiro-Park oder Ticket abholen" maxlength="120" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="f-tag">Kategorie</label>
+            <select class="select" id="f-tag">
+              <option value="Must-See">Must-See</option>
+              <option value="Kultur">Kultur</option>
+              <option value="Fußball">Fußball</option>
+              <option value="Aussicht">Aussicht</option>
+              <option value="Food">Food</option>
+              <option value="Sweets">Sweets</option>
+              <option value="Logistik">Logistik</option>
+              <option value="Sonstiges">Sonstiges</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-time">Uhrzeit / Hinweis</label>
+            <input class="input" id="f-time" placeholder="z. B. 10:00 oder Sunset" maxlength="32" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-url">Ort oder Ticket-Link (optional)</label>
+          <input class="input" id="f-url" placeholder="z. B. Adresse oder https://..." maxlength="300" />
+        </div>
+        <div class="field">
+          <label for="f-note">Notiz (optional)</label>
+          <textarea class="textarea" id="f-note" placeholder="Öffnungszeiten, Metro-Linie, Ticket-Infos…"></textarea>
+        </div>
+        <div class="field">
+          <label class="checkbox-row" for="f-starred">
+            <input type="checkbox" id="f-starred" />
+            <span>Als wichtig markieren (★)</span>
+          </label>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn" data-close-dialog="task-modal">Abbrechen</button>
+          <button type="submit" class="btn primary">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- List Dialog (Create / Edit) -->
+  <dialog class="sheet-dialog" id="list-modal" closedby="any" aria-labelledby="list-modal-title">
+    <div class="sheet-body">
+      <div class="sheet-drag-zone" data-drag-handle>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header-row">
+          <h1 id="list-modal-title">Neue Liste erstellen</h1>
+          <button type="button" class="sheet-close-x" data-close-dialog="list-modal" aria-label="Schließen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <form id="list-form">
+        <div class="field">
+          <label for="l-name">Kurzname (für den Tab)</label>
+          <input class="input" id="l-name" placeholder="z. B. Backup oder Food" maxlength="20" required />
+        </div>
+        <div class="field">
+          <label for="l-title">Überschrift</label>
+          <input class="input" id="l-title" placeholder="z. B. Restaurants &amp; Cafés" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="l-sub">Beschreibung</label>
+          <input class="input" id="l-sub" placeholder="z. B. Tapas, Kaffee &amp; Spots für zwischendurch" maxlength="100" />
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn danger spacer" id="list-delete-btn" style="display:none">Löschen</button>
+          <button type="button" class="btn" data-close-dialog="list-modal">Abbrechen</button>
+          <button type="submit" class="btn primary" id="list-submit-btn">Erstellen</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Export / Backup / App & Madrid Info Dialog -->
+  <dialog class="sheet-dialog" id="export-modal" closedby="any" aria-labelledby="export-modal-title">
+    <div class="sheet-body">
+      <div class="sheet-drag-zone" data-drag-handle>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header-row">
+          <h1 id="export-modal-title">Teilen &amp; App</h1>
+          <button type="button" class="sheet-close-x" data-close-dialog="export-modal" aria-label="Schließen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="filters" style="margin-bottom: 12px;" role="group" aria-label="Bereiche">
+        <button type="button" class="chip active" id="exp-tab-share">Teilen</button>
+        <button type="button" class="chip" id="exp-tab-backup">Backup</button>
+        <button type="button" class="chip" id="exp-tab-app">App &amp; Infos</button>
+      </div>
+
+      <!-- Share Pane -->
+      <div id="exp-share-pane">
+        <div class="filters" style="margin-bottom: 10px;">
+          <button type="button" class="chip active" id="exp-scope-day">Aktueller Tab</button>
+          <button type="button" class="chip" id="exp-scope-all">Gesamter Trip</button>
+        </div>
+        <div class="export-preview" id="export-preview"></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn" id="exp-native-share" style="display:none">Teilen…</button>
+          <button type="button" class="btn primary" id="exp-copy">Kopieren</button>
+        </div>
+      </div>
+
+      <!-- Backup & Settings Pane -->
+      <div id="exp-backup-pane" style="display:none">
+        <div class="panel-box">
+          <div class="panel-title">Einstellungen</div>
+          <label class="checkbox-row" for="opt-sort-done">
+            <input type="checkbox" id="opt-sort-done" />
+            <span>Erledigte Punkte automatisch nach unten schieben</span>
+          </label>
+          <label class="checkbox-row" for="opt-haptics">
+            <input type="checkbox" id="opt-haptics" />
+            <span>Kurze Vibration beim Abhaken (Android)</span>
+          </label>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">Plan sichern oder übertragen</div>
+          <p class="panel-note">Exportiere deinen aktuellen Madrid-Plan als <code>.json</code>-Datei (z. B. als Backup oder für Mitreisende) und importiere ihn jederzeit wieder.</p>
+          <div class="panel-grid">
+            <button type="button" class="btn" id="btn-backup-export">Backup speichern</button>
+            <button type="button" class="btn" id="btn-backup-import">Backup laden</button>
+          </div>
+          <input type="file" id="backup-file-input" accept="application/json,.json" hidden />
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">Fortschritt &amp; Reset</div>
+          <div class="panel-grid">
+            <button type="button" class="btn" id="btn-uncheck-all">Alle Häkchen weg</button>
+            <button type="button" class="btn danger" id="btn-reset">Standardplan laden</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- App & Madrid Infos Pane -->
+      <div id="exp-app-pane" style="display:none">
+        <div class="panel-box">
+          <div class="panel-title">App-Installation (PWA)</div>
+          <p class="panel-note" id="pwa-status-text">Prüfe Installationsstatus…</p>
+          <button type="button" class="btn primary full" id="btn-pwa-install" style="display:none">Jetzt als App installieren</button>
+          <button type="button" class="btn full" id="btn-sw-update">Nach App-Update suchen</button>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-title">Madrid Quick-Infos</div>
+          <div class="info-row">
+            <span><strong>Hotel Sardinero</strong> · Plaza de Alonso Martínez 3</span>
+            <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Sardinero+Madrid+Plaza+Alonso+Martinez" target="_blank" rel="noopener">Maps</a>
+          </div>
+          <div class="info-row">
+            <span><strong>Flughafen → Hotel</strong> · Metro L8 + L10 (~40 Min)</span>
+            <a href="https://www.google.com/maps/dir/?api=1&origin=Aeropuerto+Adolfo+Suarez+Madrid-Barajas&destination=Hotel+Sardinero+Madrid&travelmode=transit" target="_blank" rel="noopener">Route</a>
+          </div>
+          <div class="info-row">
+            <span><strong>Notruf Spanien / EU</strong> · Polizei, Rettung</span>
+            <a href="tel:112">112</a>
+          </div>
+          <div class="info-row">
+            <span><strong>Wetterquelle</strong> · Open-Meteo (Cache 2h)</span>
+            <span style="color:var(--text-muted);font-size:11.5px;">Offline-ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Custom Confirm Dialog -->
+  <dialog class="sheet-dialog" id="confirm-modal" aria-labelledby="confirm-title" style="width:min(420px, calc(100vw - 24px)); margin:auto;">
+    <div class="sheet-body">
+      <h1 id="confirm-title">Wirklich fortfahren?</h1>
+      <p class="confirm-msg" id="confirm-msg"></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="confirm-cancel" autofocus>Abbrechen</button>
+        <button type="button" class="btn danger" id="confirm-ok">Bestätigen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast (single polite live region) -->
+  <div class="toast-wrap" id="toast-wrap" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast">
+      <span id="toast-msg"></span>
+      <button type="button" class="toast-btn" id="toast-action" style="display:none">Rückgängig</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY_V3 = "madridFlow_v3_state";
+      const STORAGE_KEY_V2 = "madridFlow_v2_state";
+      const THEME_KEY = "madridFlow_theme";
+      const WEATHER_KEY = "madridFlow_v3_weather";
+      const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+      const MADRID_COORDS = { lat: 40.4168, lon: -3.7038 };
+
+      const memStore = {};
+      const store = {
+        get(k) {
+          try { return localStorage.getItem(k); } catch { return memStore[k] ?? null; }
+        },
+        set(k, v) {
+          try { localStorage.setItem(k, v); } catch { memStore[k] = v; }
+        },
+        del(k) {
+          try { localStorage.removeItem(k); } catch { delete memStore[k]; }
+        }
+      };
+
+      const clone = (obj) => {
+        if (typeof structuredClone === "function") return structuredClone(obj);
+        return JSON.parse(JSON.stringify(obj));
+      };
+
+      const uid = () => {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8);
+        return Math.random().toString(36).slice(2, 10);
+      };
+
+      const DEFAULT_SETTINGS = { sortDoneLast: false, haptics: true };
+
+      const DEFAULT_STATE = {
+        activeListId: "day1",
+        settings: { ...DEFAULT_SETTINGS },
+        lists: [
+          {
+            id: "day1",
+            shortName: "Sa 02.01",
+            title: "Tag 1 · Anreise & Zentrum",
+            subtitle: "04:15 Abfahrt nach Wien · Check-in Hotel Sardinero ab Nachmittag",
+            isoDate: "2027-01-02",
+            locked: true,
+            tasks: [
+              { id: "d1-1", title: "Abfahrt nach Wien & Flug nach Madrid", tag: "Logistik", time: "04:15", note: "Schlaf im Auto + Flieger mitnehmen. Gepäck bis zum Check-in im Hotel Sardinero abstellen.", url: "Hotel Sardinero Madrid", starred: true, done: false },
+              { id: "d1-2", title: "Estación de Chamberí (Geister-Metrostation)", tag: "Kultur", time: "16–20 Uhr", note: "Direkt ums Eck vom Hotel Sardinero! Kostenlos – vorab online Gratis-Slot checken.", url: "Estacion de Chamberi Madrid", starred: false, done: false },
+              { id: "d1-3", title: "Puerta del Sol & Plaza Mayor", tag: "Must-See", time: "Nachmittag", note: "An der Sol das „Kilómetro Cero“ am Boden suchen.", url: "Puerta del Sol Madrid", starred: false, done: false },
+              { id: "d1-4", title: "Churros con Chocolate bei San Ginés", tag: "Sweets", time: "Abends", note: "Absoluter Klassiker direkt zwischen Sol und Plaza Mayor, sehr lange offen.", url: "Chocolateria San Gines Madrid", starred: false, done: false },
+              { id: "d1-5", title: "Gran Vía entlangspazieren", tag: "Must-See", time: "Abends", note: "Besonders im Dunkeln mit den Lichtern und dem Schweppes-Schild stark.", url: "Gran Via Madrid", starred: false, done: false }
+            ]
+          },
+          {
+            id: "day2",
+            shortName: "So 03.01",
+            title: "Tag 2 · Flohmarkt, Palast & Sunset",
+            subtitle: "Sonntag optimal nutzen (El Rastro + frühe Palast-Zeiten)",
+            isoDate: "2027-01-03",
+            locked: true,
+            tasks: [
+              { id: "d2-1", title: "El Rastro (Sonntags-Flohmarkt in La Latina)", tag: "Must-See", time: "09–15 Uhr", note: "Nur sonntags! Rucksack nach vorne nehmen & aufs Handy achten.", url: "El Rastro La Latina Madrid", starred: false, done: false },
+              { id: "d2-2", title: "Königspalast (Palacio Real) & Almudena-Kathedrale", tag: "Kultur", time: "Vormittag", note: "Sonntags schließt der Palast früher (oft 15 Uhr) – Tickets am besten online vorab.", url: "Palacio Real de Madrid", starred: true, done: false },
+              { id: "d2-3", title: "Viertel Malasaña & Chueca", tag: "Must-See", time: "Nachmittag", note: "Coole Gassen & kleine Shops – liegt direkt zwischen Zentrum und Hotel.", url: "Malasana Madrid", starred: false, done: false },
+              { id: "d2-4", title: "Rooftop-Aussicht (Círculo de Bellas Artes / RIU)", tag: "Aussicht", time: "Nachmittag", note: "Top 360°-Blick über Madrid. Im Jänner oben windig -> Jacke anlassen.", url: "Circulo de Bellas Artes Azotea Madrid", starred: false, done: false },
+              { id: "d2-5", title: "Templo de Debod zum Sonnenuntergang", tag: "Aussicht", time: "Sunset", note: "Echter ägyptischer Tempel im Park mit brutalem Blick über die Stadt.", url: "Templo de Debod Madrid", starred: true, done: false }
+            ]
+          },
+          {
+            id: "day3",
+            shortName: "Mo 04.01",
+            title: "Tag 3 · Stadien, Park & Kultur",
+            subtitle: "Bernabéu, Metropolitano, Retiro & Ausklang",
+            isoDate: "2027-01-04",
+            locked: true,
+            tasks: [
+              { id: "d3-1", title: "Estadio Santiago Bernabéu (Tour)", tag: "Fußball", time: "Vormittag", note: "Tickets vorab online sichern, damit ihr nicht anstehen müsst.", url: "Estadio Santiago Bernabeu Madrid", starred: true, done: false },
+              { id: "d3-2", title: "Estadio Metropolitano (außen vorbeischauen)", tag: "Fußball", time: "Mittag", note: "Ohne Tour – easy per Metro erreichbar und entspannter als das Bernabéu.", url: "Estadio Riyadh Air Metropolitano Madrid", starred: false, done: false },
+              { id: "d3-3", title: "Puerta de Alcalá & Plaza de Cibeles", tag: "Must-See", time: "Nachmittag", note: "24/7 frei zugänglich, liegt perfekt am Weg zum Retiro-Park.", url: "Plaza de Cibeles Madrid", starred: false, done: false },
+              { id: "d3-4", title: "Parque del Retiro (Teich & Palacio de Cristal)", tag: "Must-See", time: "Nachmittag", note: "Riesiger Park zum Runterkommen – Estanque Grande & Kristallpalast mitnehmen.", url: "Palacio de Cristal Parque del Retiro Madrid", starred: false, done: false },
+              { id: "d3-5", title: "Atocha Bahnhof (Tropischer Garten)", tag: "Kultur", time: "Flexibel", note: "Riesige Palmenhalle mitten im Bahnhof – direkt südlich vom Retiro.", url: "Estacion de Atocha Jardin Tropical Madrid", starred: false, done: false },
+              { id: "d3-6", title: "Museum: Museo del Prado ODER Reina Sofía", tag: "Kultur", time: "Optional", note: "Prado = Klassiker, Reina Sofía = Moderne Kunst (Guernica). Perfekt als Indoor-Option.", url: "Museo del Prado Madrid", starred: false, done: false }
+            ]
+          },
+          {
+            id: "day4",
+            shortName: "Di 05.01",
+            title: "Tag 4 · Rückflug nach Wien",
+            subtitle: "11:00 Uhr wieder zurück in Wien",
+            isoDate: "2027-01-05",
+            locked: true,
+            tasks: [
+              { id: "d4-1", title: "Check-out Hotel Sardinero & Fahrt zum Flughafen", tag: "Logistik", time: "Früh", note: "Puffer für Sicherheitskontrolle einplanen · Reisepass/Ausweis checken.", url: "Aeropuerto Adolfo Suarez Madrid-Barajas", starred: true, done: false },
+              { id: "d4-2", title: "Rückflug & Ankunft in Wien", tag: "Logistik", time: "11:00", note: "11:00 Uhr wieder in Wien.", url: "", starred: false, done: false }
+            ]
+          },
+          {
+            id: "pack",
+            shortName: "Packliste",
+            title: "Packliste & Essentials",
+            subtitle: "Schnell abhaken vor 04:15 Uhr",
+            isoDate: null,
+            locked: false,
+            tasks: [
+              { id: "p-1", title: "Reisepass / Personalausweis & Bordkarten", tag: "Logistik", time: "", note: "", url: "", starred: true, done: false },
+              { id: "p-2", title: "Powerbank + langes Ladekabel & Kopfhörer (ANC)", tag: "Logistik", time: "", note: "Für Auto & Flug zum Wegnicken.", url: "", starred: false, done: false },
+              { id: "p-3", title: "Bequeme Schuhe (25k-Schritte-tauglich)", tag: "Logistik", time: "", note: "", url: "", starred: false, done: false },
+              { id: "p-4", title: "Warme Jacke & ggf. kleiner Schirm", tag: "Logistik", time: "", note: "Morgens & abends im Jänner in Madrid recht frisch.", url: "", starred: false, done: false }
+            ]
+          }
+        ]
+      };
+
+      function normalizeState(raw) {
+        if (!raw || !Array.isArray(raw.lists) || !raw.lists.length) {
+          return clone(DEFAULT_STATE);
+        }
+        const lists = raw.lists
+          .filter((l) => l && typeof l.id === "string" && typeof l.shortName === "string")
+          .map((l) => ({
+            id: l.id,
+            shortName: String(l.shortName).slice(0, 24),
+            title: String(l.title || l.shortName).slice(0, 80),
+            subtitle: String(l.subtitle || "").slice(0, 140),
+            isoDate: typeof l.isoDate === "string" ? l.isoDate : null,
+            locked: Boolean(l.locked),
+            tasks: Array.isArray(l.tasks)
+              ? l.tasks
+                  .filter((t) => t && typeof t.title === "string")
+                  .map((t) => ({
+                    id: typeof t.id === "string" ? t.id : uid(),
+                    title: String(t.title).slice(0, 140),
+                    tag: String(t.tag || "Sonstiges").slice(0, 24),
+                    time: String(t.time || "").slice(0, 40),
+                    note: String(t.note || "").slice(0, 1000),
+                    url: String(t.url || "").slice(0, 350),
+                    starred: Boolean(t.starred),
+                    done: Boolean(t.done)
+                  }))
+              : []
+          }));
+        if (!lists.length) return clone(DEFAULT_STATE);
+        const activeExists = lists.some((l) => l.id === raw.activeListId);
+        return {
+          activeListId: activeExists ? raw.activeListId : lists[0].id,
+          settings: {
+            sortDoneLast: Boolean(raw.settings?.sortDoneLast),
+            haptics: raw.settings?.haptics !== false
+          },
+          lists
+        };
+      }
+
+      function loadState() {
+        try {
+          const v3 = store.get(STORAGE_KEY_V3);
+          if (v3) return normalizeState(JSON.parse(v3));
+
+          // Seamless migration from v2
+          const v2 = store.get(STORAGE_KEY_V2);
+          if (v2) {
+            const parsedV2 = JSON.parse(v2);
+            if (parsedV2.theme === "light" || parsedV2.theme === "dark") {
+              if (!store.get(THEME_KEY)) store.set(THEME_KEY, parsedV2.theme);
+            }
+            const migrated = normalizeState(parsedV2);
+            store.set(STORAGE_KEY_V3, JSON.stringify(migrated));
+            return migrated;
+          }
+        } catch {
+          // fall through to defaults
+        }
+        return clone(DEFAULT_STATE);
+      }
+
+      let state = loadState();
+      let filter = "all";
+      let searchOpen = false;
+      let searchQuery = "";
+      let searchAllLists = true;
+      let expandedId = null;
+      let editingTaskRef = null; // { listId, taskId }
+      let editingListId = null; // null = create, string = edit
+      let exportPane = "share";
+      let exportScope = "day";
+      let undoCallback = null;
+      let toastTimer = null;
+      let weatherCache = null;
+      let weatherExpanded = false;
+      let deferredInstallPrompt = null;
+      let swRegistration = null;
+      let waitingSW = null;
+      let pendingReload = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function saveState() {
+        store.set(STORAGE_KEY_V3, JSON.stringify(state));
+      }
+
+      function vibrate(ms = 10) {
+        if (state.settings.haptics && navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch {}
+        }
+      }
+
+      // Theme (2-state system-aware toggle per Modern Web Guidance)
+      const darkMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      function getEffectiveTheme() {
+        const stored = store.get(THEME_KEY);
+        if (stored === "light" || stored === "dark") return stored;
+        return darkMedia && darkMedia.matches ? "dark" : "light";
+      }
+
+      function applyTheme() {
+        const stored = store.get(THEME_KEY);
+        const effective = getEffectiveTheme();
+        const metaCS = document.querySelector('meta[name="color-scheme"]');
+        if (metaCS) metaCS.content = stored === "light" || stored === "dark" ? stored : "light dark";
+        document.documentElement.setAttribute("data-theme", effective);
+
+        const bgColor = effective === "dark" ? "#09090b" : "#f4f4f5";
+        const metaDark = $("meta-theme-dark");
+        const metaLight = $("meta-theme-light");
+        if (metaDark) metaDark.setAttribute("content", bgColor);
+        if (metaLight) metaLight.setAttribute("content", bgColor);
+
+        $("btn-theme").setAttribute(
+          "aria-label",
+          effective === "dark" ? "Zu hellem Modus wechseln" : "Zu dunklem Modus wechseln"
+        );
+      }
+
+      function toggleTheme() {
+        const current = getEffectiveTheme();
+        const target = current === "dark" ? "light" : "dark";
+        const system = darkMedia && darkMedia.matches ? "dark" : "light";
+        if (target === system) {
+          store.del(THEME_KEY);
+        } else {
+          store.set(THEME_KEY, target);
+        }
+        applyTheme();
+      }
+
+      if (darkMedia && darkMedia.addEventListener) {
+        darkMedia.addEventListener("change", applyTheme);
+      }
+
+      // Trip Date Helpers (Europe/Madrid)
+      function getMadridTodayIso() {
+        try {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Europe/Madrid",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).formatToParts(new Date());
+          const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+          return `${map.year}-${map.month}-${map.day}`;
+        } catch {
+          return new Date().toISOString().slice(0, 10);
+        }
+      }
+
+      function renderCountdown() {
+        const el = $("trip-countdown");
+        const now = new Date();
+        const depart = new Date("2027-01-02T04:15:00+01:00");
+        const returnHome = new Date("2027-01-05T11:00:00+01:00");
+        const todayIso = getMadridTodayIso();
+
+        if (now < depart) {
+          const diffMs = depart - now;
+          const totalHours = Math.ceil(diffMs / 3600000);
+          if (totalHours <= 1) {
+            el.textContent = "Gleich geht's los · 04:15 Abfahrt";
+          } else if (totalHours < 36) {
+            el.textContent = `In ~${totalHours} Std. · Hotel Sardinero`;
+          } else {
+            const days = Math.ceil(diffMs / 86400000);
+            el.textContent = `In ${days} Tagen · Hotel Sardinero`;
+          }
+          return;
+        }
+
+        const dayIdx = ["2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05"].indexOf(todayIso);
+        if (dayIdx !== -1 && now <= returnHome) {
+          el.textContent = `Tag ${dayIdx + 1} von 4 · Madrid · Hotel Sardinero`;
+          return;
+        }
+
+        el.textContent = "Hotel Sardinero · 02.–05.01.";
+      }
+
+      // Online / Offline indicator
+      function updateOnlineBanner() {
+        const isOffline = !navigator.onLine;
+        $("offline-banner").classList.toggle("show", isOffline);
+        const dot = $("w-live-dot");
+        if (dot) dot.classList.toggle("offline", isOffline);
+      }
+
+      window.addEventListener("online", () => {
+        updateOnlineBanner();
+        fetchWeather(false);
+        showToast("Wieder online");
+      });
+      window.addEventListener("offline", updateOnlineBanner);
+
+      // Weather Helpers
+      function wmoInfo(code) {
+        if (code === 0) return { label: "Klar", icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' };
+        if ([1, 2].includes(code)) return { label: "Leicht bewölkt", icon: '<path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M17.5 19H9a5 5 0 0 1-.5-9.97A4 4 0 0 1 16 11h1.5a4 4 0 0 1 0 8z"/>' };
+        if (code === 3) return { label: "Bewölkt", icon: '<path d="M17.5 19H7a5 5 0 0 1-.4-9.98A6 6 0 0 1 18.2 10.5 4.25 4.25 0 0 1 17.5 19z"/>' };
+        if ([45, 48].includes(code)) return { label: "Nebel", icon: '<path d="M4 14h16M4 18h12M6 10h12"/>' };
+        if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { label: "Regen", icon: '<path d="M17.5 15H7a5 5 0 0 1-.4-9.98A6 6 0 0 1 18.2 6.5 4.25 4.25 0 0 1 17.5 15z"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/>' };
+        if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: "Schnee", icon: '<path d="M17.5 15H7a5 5 0 0 1-.4-9.98A6 6 0 0 1 18.2 6.5 4.25 4.25 0 0 1 17.5 15z"/><path d="M8 19h.01M12 20h.01M16 19h.01"/>' };
+        if ([95, 96, 99].includes(code)) return { label: "Gewitter", icon: '<path d="M17.5 15H7a5 5 0 0 1-.4-9.98A6 6 0 0 1 18.2 6.5 4.25 4.25 0 0 1 17.5 15z"/><polyline points="13 15 10 20 14 20 11 23"/>' };
+        return { label: "Wechselhaft", icon: '<path d="M17.5 19H7a5 5 0 0 1-.4-9.98A6 6 0 0 1 18.2 10.5 4.25 4.25 0 0 1 17.5 19z"/>' };
+      }
+
+      function loadWeatherCache() {
+        try {
+          const raw = store.get(WEATHER_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      async function fetchWeather(force = false) {
+        const now = Date.now();
+        if (!weatherCache) weatherCache = loadWeatherCache();
+        if (!force && weatherCache && (now - weatherCache.fetchedAt) < TWO_HOURS_MS) {
+          renderWeather();
+          return;
+        }
+
+        const btn = $("w-refresh");
+        btn.classList.add("spinning");
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${MADRID_COORDS.lat}&longitude=${MADRID_COORDS.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FMadrid&forecast_days=14`;
+          const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          weatherCache = { fetchedAt: Date.now(), data };
+          store.set(WEATHER_KEY, JSON.stringify(weatherCache));
+          if (force) showToast("Wetter aktualisiert");
+        } catch {
+          if (force) showToast("Offline – zeige letztes Wetter");
+        } finally {
+          clearTimeout(timeoutId);
+          btn.classList.remove("spinning");
+          renderWeather();
+        }
+      }
+
+      function renderWeather() {
+        const activeList = getActiveList();
+        const iconBox = $("w-icon");
+        const tempEl = $("w-temp");
+        const descEl = $("w-desc");
+        const subEl = $("w-sub");
+        const dayPill = $("w-day-pill");
+        const timerEl = $("w-timer");
+        const hourlyEl = $("w-hourly");
+        const sunRowEl = $("w-sun-row");
+
+        if (!weatherCache || !weatherCache.data) {
+          iconBox.innerHTML = `<svg viewBox="0 0 24 24">${wmoInfo(3).icon}</svg>`;
+          tempEl.textContent = "--°";
+          descEl.textContent = "Offline-Modus";
+          subEl.textContent = "Kein Netz · Tippe rechts für Refresh";
+          dayPill.textContent = "Auto-Abfrage bereit";
+          timerEl.textContent = "Intervall: 2h";
+          hourlyEl.innerHTML = "";
+          sunRowEl.innerHTML = "";
+          return;
+        }
+
+        const { current, daily, hourly } = weatherCache.data;
+        const cInfo = wmoInfo(current.weather_code);
+        iconBox.innerHTML = `<svg viewBox="0 0 24 24">${cInfo.icon}</svg>`;
+        tempEl.textContent = `${Math.round(current.temperature_2m)}°C`;
+        descEl.textContent = `Jetzt · ${cInfo.label}`;
+        subEl.textContent = `Madrid · Gefühlt ${Math.round(current.apparent_temperature)}° · Wind ${Math.round(current.wind_speed_10m)} km/h`;
+
+        let dayIdx = -1;
+        if (activeList && activeList.isoDate && daily && daily.time) {
+          dayIdx = daily.time.indexOf(activeList.isoDate);
+        }
+
+        if (dayIdx !== -1) {
+          const dInfo = wmoInfo(daily.weather_code[dayIdx]);
+          const tMin = Math.round(daily.temperature_2m_min[dayIdx]);
+          const tMax = Math.round(daily.temperature_2m_max[dayIdx]);
+          const rain = daily.precipitation_probability_max?.[dayIdx] ?? 0;
+          const rainHint = rain >= 45 ? " · Schirm!" : "";
+          dayPill.textContent = `${activeList.shortName}: ${tMin}° / ${tMax}° · ${dInfo.label} · ${rain}% Regen${rainHint}`;
+        } else {
+          dayPill.textContent = "Madrid Live-Wetter · Tipp für Stundenprognose";
+        }
+
+        // Hourly strip (for active trip day: 06, 09, 12, 15, 18, 21; else next 6 slots from now)
+        hourlyEl.innerHTML = "";
+        if (hourly && Array.isArray(hourly.time)) {
+          let indices = [];
+          if (activeList && activeList.isoDate && dayIdx !== -1) {
+            const targetHours = ["06:00", "09:00", "12:00", "15:00", "18:00", "21:00"];
+            indices = targetHours
+              .map((h) => hourly.time.indexOf(`${activeList.isoDate}T${h}`))
+              .filter((i) => i !== -1);
+          } else {
+            const nowHourIso = (current.time || "").slice(0, 13);
+            const start = Math.max(0, hourly.time.findIndex((t) => t.startsWith(nowHourIso)));
+            indices = Array.from({ length: 6 }, (_, k) => start + k * 2).filter((i) => i < hourly.time.length);
+          }
+
+          indices.forEach((i) => {
+            const cell = document.createElement("div");
+            cell.className = "hourly-cell";
+            const info = wmoInfo(hourly.weather_code[i]);
+            const hh = hourly.time[i].slice(11, 13) + "h";
+            const temp = Math.round(hourly.temperature_2m[i]);
+            const rain = hourly.precipitation_probability?.[i] ?? 0;
+            cell.innerHTML = `
+              <span class="hourly-time">${hh}</span>
+              <span class="hourly-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${info.icon}</svg></span>
+              <span class="hourly-temp">${temp}°</span>
+              <span class="hourly-rain">${rain}%</span>
+            `;
+            hourlyEl.appendChild(cell);
+          });
+        }
+
+        // Sunrise & Sunset row
+        const sunIdx = dayIdx !== -1 ? dayIdx : 0;
+        if (daily && daily.sunrise?.[sunIdx] && daily.sunset?.[sunIdx]) {
+          const rise = daily.sunrise[sunIdx].slice(11, 16);
+          const set = daily.sunset[sunIdx].slice(11, 16);
+          const label = dayIdx !== -1 ? activeList.shortName : "Heute";
+          sunRowEl.innerHTML = `
+            <span class="sun-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M5.6 9.6l1.4 1.4M18.4 9.6L17 11M2 18h20M7 18a5 5 0 0 1 10 0"/></svg>${escapeHtml(label)} · Aufgang ${rise}</span>
+            <span class="sun-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V2M5.6 9.6l1.4 1.4M18.4 9.6L17 11M2 18h20M7 18a5 5 0 0 1 10 0"/></svg>Sonnenuntergang ${set} Uhr</span>
+          `;
+        } else {
+          sunRowEl.innerHTML = "";
+        }
+
+        const elapsed = Date.now() - weatherCache.fetchedAt;
+        const minsAgo = Math.max(0, Math.floor(elapsed / 60000));
+        const minsLeft = Math.max(0, Math.ceil((TWO_HOURS_MS - elapsed) / 60000));
+        const agoTxt = minsAgo === 0 ? "gerade eben" : `vor ${minsAgo} Min`;
+        timerEl.textContent = navigator.onLine
+          ? `Update ${agoTxt} · nächstes in ${minsLeft} Min`
+          : `Stand: ${agoTxt} (Offline)`;
+      }
+
+      $("w-toggle").addEventListener("click", () => {
+        weatherExpanded = !weatherExpanded;
+        $("weather-card").classList.toggle("expanded", weatherExpanded);
+        $("w-toggle").setAttribute("aria-expanded", String(weatherExpanded));
+      });
+      $("w-refresh").addEventListener("click", () => fetchWeather(true));
+
+      // Active List
+      function getActiveList() {
+        return state.lists.find((l) => l.id === state.activeListId) || state.lists[0];
+      }
+
+      // Tabs (with keyboard arrows + ResizeObserver)
+      function renderTabs() {
+        const container = $("tabs-container");
+        container.querySelectorAll(".tab-btn").forEach((el) => el.remove());
+        const todayIso = getMadridTodayIso();
+
+        state.lists.forEach((list, idx) => {
+          const openCount = list.tasks.filter((t) => !t.done).length;
+          const isActive = list.id === state.activeListId;
+          const isToday = list.isoDate && list.isoDate === todayIso;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (isActive ? " active" : "");
+          btn.dataset.id = list.id;
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(isActive));
+          btn.setAttribute("tabindex", isActive ? "0" : "-1");
+          btn.innerHTML = `${isToday ? '<span class="tab-today-dot" aria-label="Heute"></span>' : ""}<span>${escapeHtml(list.shortName)}</span><span class="tab-count">${openCount}</span>`;
+
+          btn.addEventListener("click", () => {
+            if (state.activeListId === list.id) return;
+            state.activeListId = list.id;
+            expandedId = null;
+            saveState();
+            renderAll(true);
+          });
+
+          btn.addEventListener("keydown", (e) => {
+            const btns = Array.from(container.querySelectorAll(".tab-btn"));
+            let nextIdx = -1;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % btns.length;
+            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + btns.length) % btns.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = btns.length - 1;
+            if (nextIdx !== -1) {
+              e.preventDefault();
+              btns[nextIdx].focus();
+              btns[nextIdx].click();
+            }
+          });
+
+          container.appendChild(btn);
+        });
+
+        requestAnimationFrame(positionIndicator);
+      }
+
+      function positionIndicator() {
+        const container = $("tabs-container");
+        const indicator = $("tab-indicator");
+        const activeBtn = container.querySelector(".tab-btn.active");
+        if (!activeBtn) return;
+        indicator.style.width = `${activeBtn.offsetWidth}px`;
+        indicator.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+        try {
+          activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        } catch {}
+      }
+
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => positionIndicator());
+        ro.observe($("tabs-container"));
+      }
+      window.addEventListener("resize", positionIndicator);
+
+      // Progress
+      function renderProgress() {
+        const allTasks = state.lists.flatMap((l) => l.tasks);
+        const allDone = allTasks.filter((t) => t.done).length;
+        const pct = allTasks.length ? Math.round((allDone / allTasks.length) * 100) : 0;
+        const circumference = 113.1;
+        $("total-ring").style.strokeDashoffset = circumference - (pct / 100) * circumference;
+        $("total-pct").textContent = `${pct}%`;
+        $("total-ring-wrap").setAttribute("aria-label", `Gesamtfortschritt ${pct} Prozent (${allDone} von ${allTasks.length} erledigt)`);
+
+        const list = getActiveList();
+        const done = list.tasks.filter((t) => t.done).length;
+        const total = list.tasks.length;
+        const dayPct = total ? Math.round((done / total) * 100) : 0;
+
+        $("day-title").textContent = list.title;
+        $("day-sub").textContent = list.subtitle || "Eigene Liste";
+        $("day-ratio").textContent = `${done}/${total}`;
+        $("day-bar").style.width = `${dayPct}%`;
+      }
+
+      // Safe Note Rendering (auto-links https:// URLs without innerHTML injection)
+      function appendSafeNoteContent(el, text) {
+        const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+        let lastIndex = 0;
+        let match;
+        while ((match = urlRegex.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            el.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+          }
+          const a = document.createElement("a");
+          a.href = match[1];
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = match[1].length > 38 ? match[1].slice(0, 35) + "…" : match[1];
+          el.appendChild(a);
+          lastIndex = urlRegex.lastIndex;
+        }
+        if (lastIndex < text.length) {
+          el.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+      }
+
+      function getTaskMapsOrUrl(task, list) {
+        const custom = (task.url || "").trim();
+        if (custom) {
+          if (/^https?:\/\//i.test(custom)) {
+            return { href: custom, label: "Link öffnen" };
+          }
+          return {
+            href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(custom)}`,
+            label: "Maps"
+          };
+        }
+        if (list.id === "pack" && !task.url) return null;
+        return {
+          href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(task.title + " Madrid")}`,
+          label: "Maps"
+        };
+      }
+
+      // Tasks
+      function getVisibleEntries() {
+        const activeList = getActiveList();
+        const q = searchOpen ? searchQuery.trim().toLowerCase() : "";
+        const sourceLists = q && searchAllLists ? state.lists : [activeList];
+        const entries = [];
+
+        sourceLists.forEach((list) => {
+          list.tasks.forEach((task, realIdx) => {
+            if (filter === "open" && task.done) return;
+            if (filter === "done" && !task.done) return;
+            if (filter === "starred" && !task.starred) return;
+            if (q) {
+              const hay = `${task.title} ${task.tag} ${task.time} ${task.note} ${task.url}`.toLowerCase();
+              if (!hay.includes(q)) return;
+            }
+            entries.push({ list, task, realIdx });
+          });
+        });
+
+        if (state.settings.sortDoneLast) {
+          entries.sort((a, b) => Number(a.task.done) - Number(b.task.done));
+        }
+
+        return entries;
+      }
+
+      function renderTasks(animateStagger = false) {
+        const container = $("task-list");
+        container.innerHTML = "";
+        const activeList = getActiveList();
+        const q = searchOpen ? searchQuery.trim() : "";
+        const isFiltered = filter !== "all" || Boolean(q) || state.settings.sortDoneLast;
+        const visible = getVisibleEntries();
+
+        if (!visible.length) {
+          let msg = "Noch keine Punkte drin – tippe unten auf „Neuer Punkt“.";
+          if (q) msg = `Keine Treffer für „${escapeHtml(q)}“.`;
+          else if (filter === "done") msg = "Noch nichts abgehakt in dieser Liste.";
+          else if (filter === "open") msg = "Alles erledigt für diesen Tag!";
+          else if (filter === "starred") msg = "Noch keine wichtigen Punkte (★) markiert.";
+          const li = document.createElement("li");
+          li.className = "empty-state";
+          li.innerHTML = msg;
+          container.appendChild(li);
+          return;
+        }
+
+        visible.forEach(({ list, task, realIdx }, idx) => {
+          const li = document.createElement("li");
+          li.className = "task-item";
+
+          const card = document.createElement("article");
+          const isExpanded = expandedId === task.id;
+          card.className =
+            "task-card" +
+            (task.done ? " done" : "") +
+            (isExpanded ? " expanded" : "") +
+            (animateStagger ? " stagger" : "");
+          if (animateStagger) {
+            card.style.animationDelay = `${Math.min(idx * 24, 190)}ms`;
+          }
+
+          const showOriginBadge = q && searchAllLists && list.id !== activeList.id;
+          const mapLink = getTaskMapsOrUrl(task, list);
+          const otherLists = state.lists.filter((l) => l.id !== list.id);
+          const moveButtonsHtml = otherLists
+            .map((l) => `<button type="button" class="mini-btn" data-move="${escapeHtml(l.id)}">→ ${escapeHtml(l.shortName)}</button>`)
+            .join("");
+
+          const canReorder = !isFiltered;
+          const detailsId = `details-${task.id}`;
+
+          card.innerHTML = `
+            <div class="task-row">
+              <button type="button" class="check-btn" aria-pressed="${String(task.done)}" aria-label="${task.done ? "Als offen markieren: " : "Abhaken: "}${escapeHtml(task.title)}">
+                <svg class="check-svg" viewBox="0 0 16 16" aria-hidden="true">
+                  <polyline class="check-path" points="3.2 8.4 6.5 11.7 13 4.8"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="task-toggle" aria-expanded="${String(isExpanded)}" aria-controls="${escapeHtml(detailsId)}">
+                <div class="task-title-line">
+                  <span class="task-title">${escapeHtml(task.title)}</span>
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+                <div class="task-badges">
+                  ${task.starred ? '<span class="tag tag-star">★ Wichtig</span>' : ""}
+                  ${showOriginBadge ? `<span class="tag tag-origin">${escapeHtml(list.shortName)}</span>` : ""}
+                  ${task.tag ? `<span class="tag">${escapeHtml(task.tag)}</span>` : ""}
+                  ${task.time ? `<span class="tag tag-time">${escapeHtml(task.time)}</span>` : ""}
+                </div>
+              </button>
+            </div>
+            <div class="task-expand" id="${escapeHtml(detailsId)}">
+              <div class="task-expand-inner">
+                <div class="task-details">
+                  <div class="task-note-slot"></div>
+                  ${otherLists.length ? `<div class="move-row"><span class="move-label">Verschieben:</span>${moveButtonsHtml}</div>` : ""}
+                  <div class="action-row">
+                    <div class="action-group">
+                      ${mapLink ? `<a class="mini-btn" href="${escapeHtml(mapLink.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(mapLink.label)}</a>` : ""}
+                      <button type="button" class="mini-btn ${task.starred ? "active" : ""}" data-act="star" aria-pressed="${String(task.starred)}">${task.starred ? "★ Wichtig" : "☆ Wichtig"}</button>
+                      ${canReorder ? `<button type="button" class="mini-btn" data-act="up" aria-label="Nach oben" title="Nach oben" ${realIdx === 0 ? "disabled" : ""}>↑</button>` : ""}
+                      ${canReorder ? `<button type="button" class="mini-btn" data-act="down" aria-label="Nach unten" title="Nach unten" ${realIdx === list.tasks.length - 1 ? "disabled" : ""}>↓</button>` : ""}
+                      <button type="button" class="mini-btn" data-act="edit">Bearbeiten</button>
+                    </div>
+                    <button type="button" class="mini-btn danger" data-act="del">Löschen</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const noteSlot = card.querySelector(".task-note-slot");
+          if (task.note) {
+            const noteDiv = document.createElement("div");
+            noteDiv.className = "task-note";
+            appendSafeNoteContent(noteDiv, task.note);
+            noteSlot.replaceWith(noteDiv);
+          } else {
+            noteSlot.remove();
+          }
+
+          card.querySelector(".check-btn").addEventListener("click", () => {
+            const wasDone = list.tasks.every((t) => t.done);
+            task.done = !task.done;
+            vibrate(task.done ? 14 : 8);
+            saveState();
+
+            const checkBtn = card.querySelector(".check-btn");
+            checkBtn.setAttribute("aria-pressed", String(task.done));
+            checkBtn.setAttribute("aria-label", `${task.done ? "Als offen markieren: " : "Abhaken: "}${task.title}`);
+            card.classList.toggle("done", task.done);
+
+            renderTabs();
+            renderProgress();
+
+            if (!wasDone && list.tasks.length > 0 && list.tasks.every((t) => t.done)) {
+              showToast(`${list.shortName} komplett erledigt!`);
+            }
+
+            if (filter !== "all" || state.settings.sortDoneLast) {
+              setTimeout(() => renderTasks(false), 240);
+            }
+          });
+
+          const toggleBtn = card.querySelector(".task-toggle");
+          toggleBtn.addEventListener("click", () => {
+            const willExpand = expandedId !== task.id;
+            expandedId = willExpand ? task.id : null;
+            container.querySelectorAll(".task-card").forEach((c) => {
+              if (c !== card) {
+                c.classList.remove("expanded");
+                const b = c.querySelector(".task-toggle");
+                if (b) b.setAttribute("aria-expanded", "false");
+              }
+            });
+            card.classList.toggle("expanded", willExpand);
+            toggleBtn.setAttribute("aria-expanded", String(willExpand));
+          });
+
+          card.querySelectorAll("[data-move]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const targetList = state.lists.find((l) => l.id === btn.dataset.move);
+              if (!targetList) return;
+              card.classList.add("leaving");
+              setTimeout(() => {
+                list.tasks = list.tasks.filter((t) => t.id !== task.id);
+                targetList.tasks.push(task);
+                expandedId = null;
+                saveState();
+                renderAll(false);
+                showToast(`Verschoben nach ${targetList.shortName}`, () => {
+                  targetList.tasks = targetList.tasks.filter((t) => t.id !== task.id);
+                  list.tasks.splice(realIdx, 0, task);
+                  saveState();
+                  renderAll(false);
+                });
+              }, 200);
+            });
+          });
+
+          card.querySelectorAll("[data-act]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const act = btn.dataset.act;
+              if (act === "star") {
+                task.starred = !task.starred;
+                vibrate(8);
+                saveState();
+                renderTasks(false);
+              } else if (act === "up" && realIdx > 0) {
+                [list.tasks[realIdx - 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx - 1]];
+                saveState();
+                renderTasks(false);
+              } else if (act === "down" && realIdx < list.tasks.length - 1) {
+                [list.tasks[realIdx + 1], list.tasks[realIdx]] = [list.tasks[realIdx], list.tasks[realIdx + 1]];
+                saveState();
+                renderTasks(false);
+              } else if (act === "edit") {
+                openTaskModal(list, task);
+              } else if (act === "del") {
+                card.classList.add("leaving");
+                setTimeout(() => {
+                  const snapshot = clone(task);
+                  list.tasks.splice(realIdx, 1);
+                  if (expandedId === task.id) expandedId = null;
+                  saveState();
+                  renderAll(false);
+                  showToast("Punkt gelöscht", () => {
+                    list.tasks.splice(realIdx, 0, snapshot);
+                    saveState();
+                    renderAll(false);
+                  });
+                }, 200);
+              }
+            });
+          });
+
+          li.appendChild(card);
+          container.appendChild(li);
+        });
+      }
+
+      function renderAll(stagger = false) {
+        renderCountdown();
+        renderTabs();
+        renderProgress();
+        renderWeather();
+        renderTasks(stagger);
+      }
+
+      // Native <dialog> open/close helpers + fallback light dismiss
+      function openDialog(id) {
+        const dlg = $(id);
+        dlg.style.transition = "";
+        dlg.style.transform = "";
+        dlg.classList.remove("dragging");
+        if (!dlg.open) dlg.showModal();
+      }
+
+      function closeDialog(id, fromSwipe = false) {
+        const dlg = typeof id === "string" ? $(id) : id;
+        if (!dlg || !dlg.open) return;
+        if (fromSwipe) {
+          dlg.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+          dlg.style.transform = "translateY(105%)";
+          setTimeout(() => {
+            dlg.close();
+            dlg.style.transition = "";
+            dlg.style.transform = "";
+            dlg.classList.remove("dragging");
+          }, 220);
+        } else {
+          dlg.close();
+        }
+      }
+
+      document.querySelectorAll("dialog.sheet-dialog").forEach((dlg) => {
+        dlg.addEventListener("close", () => {
+          dlg.returnValue = "";
+          dlg.style.transition = "";
+          dlg.style.transform = "";
+          dlg.classList.remove("dragging");
+        });
+
+        // Light-dismiss fallback where closedby="any" isn't natively supported (e.g. Safari)
+        if (dlg.getAttribute("closedby") === "any" && !("closedBy" in HTMLDialogElement.prototype)) {
+          const isOutside = (e) => {
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          dlg.addEventListener("pointerdown", (e) => { pressedOutside = isOutside(e); });
+          dlg.addEventListener("pointerup", (e) => { if (pressedOutside && isOutside(e)) dlg.close(); });
+        }
+
+        // Swipe-to-dismiss handle
+        const handle = dlg.querySelector("[data-drag-handle]");
+        if (!handle) return;
+
+        let active = false;
+        let pointerId = null;
+        let startY = 0;
+        let startTime = 0;
+        let lastDy = 0;
+
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          active = true;
+          pointerId = e.pointerId;
+          startY = e.clientY;
+          startTime = performance.now();
+          lastDy = 0;
+          try { handle.setPointerCapture(pointerId); } catch {}
+          dlg.classList.add("dragging");
+          dlg.style.transition = "none";
+        });
+
+        handle.addEventListener("pointermove", (e) => {
+          if (!active || e.pointerId !== pointerId) return;
+          const rawDy = e.clientY - startY;
+          const dy = rawDy >= 0 ? rawDy : -Math.pow(Math.abs(rawDy), 0.72);
+          lastDy = rawDy;
+          dlg.style.transform = `translateY(${dy}px)`;
+        });
+
+        const endPointer = (e) => {
+          if (!active || e.pointerId !== pointerId) return;
+          try { handle.releasePointerCapture(pointerId); } catch {}
+          active = false;
+          pointerId = null;
+          const dt = Math.max(1, performance.now() - startTime);
+          const velocity = lastDy / dt;
+          const threshold = Math.min(115, dlg.offsetHeight * 0.28);
+
+          if (lastDy > threshold || (velocity > 0.5 && lastDy > 36)) {
+            closeDialog(dlg, true);
+          } else {
+            dlg.style.transition = "transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
+            dlg.style.transform = "translateY(0)";
+            dlg.classList.remove("dragging");
+            setTimeout(() => {
+              dlg.style.transition = "";
+              dlg.style.transform = "";
+            }, 350);
+          }
+        };
+
+        handle.addEventListener("pointerup", endPointer);
+        handle.addEventListener("pointercancel", endPointer);
+      });
+
+      document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+        btn.addEventListener("click", () => closeDialog(btn.dataset.closeDialog));
+      });
+
+      // Custom Confirm Dialog (replaces window.confirm)
+      let confirmResolver = null;
+      function askConfirm(title, message, okLabel = "Bestätigen") {
+        $("confirm-title").textContent = title;
+        $("confirm-msg").textContent = message;
+        $("confirm-ok").textContent = okLabel;
+        openDialog("confirm-modal");
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+        });
+      }
+
+      $("confirm-cancel").addEventListener("click", () => {
+        closeDialog("confirm-modal");
+        if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+      });
+      $("confirm-ok").addEventListener("click", () => {
+        closeDialog("confirm-modal");
+        if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
+      });
+      $("confirm-modal").addEventListener("cancel", () => {
+        if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+      });
+
+      // Search
+      $("btn-search-toggle").addEventListener("click", () => {
+        searchOpen = !searchOpen;
+        $("search-shell").classList.toggle("open", searchOpen);
+        $("btn-search-toggle").setAttribute("aria-pressed", String(searchOpen));
+        if (searchOpen) {
+          setTimeout(() => $("search-input").focus(), 120);
+        } else {
+          searchQuery = "";
+          $("search-input").value = "";
+        }
+        renderTasks(false);
+      });
+
+      $("search-input").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderTasks(false);
+      });
+
+      $("search-scope").addEventListener("click", () => {
+        searchAllLists = !searchAllLists;
+        const btn = $("search-scope");
+        btn.setAttribute("aria-pressed", String(searchAllLists));
+        btn.textContent = searchAllLists ? "Alle Tage" : "Dieser Tab";
+        renderTasks(false);
+      });
+
+      // Task Modal
+      function openTaskModal(list = null, task = null) {
+        const targetList = list || getActiveList();
+        editingTaskRef = task ? { listId: targetList.id, taskId: task.id } : null;
+        $("task-modal-title").textContent = task ? "Punkt bearbeiten" : "Neuer Punkt";
+        $("f-title").value = task ? task.title : "";
+        $("f-tag").value = task ? (task.tag || "Must-See") : (targetList.id === "pack" ? "Logistik" : "Must-See");
+        $("f-time").value = task ? (task.time || "") : "";
+        $("f-url").value = task ? (task.url || "") : "";
+        $("f-note").value = task ? (task.note || "") : "";
+        $("f-starred").checked = Boolean(task && task.starred);
+        openDialog("task-modal");
+        setTimeout(() => $("f-title").focus(), 120);
+      }
+
+      $("btn-new-task").addEventListener("click", () => openTaskModal(getActiveList(), null));
+
+      // IME-safe Enter handling for single-line fields inside forms happens natively,
+      // and we also guard submit cleanly.
+      $("task-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = $("f-title").value.trim();
+        if (!title) { $("f-title").focus(); return; }
+
+        const payload = {
+          title,
+          tag: $("f-tag").value,
+          time: $("f-time").value.trim(),
+          url: $("f-url").value.trim(),
+          note: $("f-note").value.trim(),
+          starred: $("f-starred").checked
+        };
+
+        if (editingTaskRef) {
+          const list = state.lists.find((l) => l.id === editingTaskRef.listId);
+          const t = list && list.tasks.find((x) => x.id === editingTaskRef.taskId);
+          if (t) Object.assign(t, payload);
+          showToast("Änderung gespeichert");
+        } else {
+          const list = getActiveList();
+          list.tasks.push({ id: uid(), ...payload, done: false });
+          showToast("Punkt hinzugefügt");
+        }
+
+        saveState();
+        closeDialog("task-modal");
+        renderAll(false);
+      });
+
+      // List Modal (Create & Edit)
+      function openListModal(list = null) {
+        editingListId = list ? list.id : null;
+        $("list-modal-title").textContent = list ? "Liste bearbeiten" : "Neue Liste erstellen";
+        $("list-submit-btn").textContent = list ? "Speichern" : "Erstellen";
+        $("l-name").value = list ? list.shortName : "";
+        $("l-title").value = list ? list.title : "";
+        $("l-sub").value = list ? (list.subtitle || "") : "";
+        $("list-delete-btn").style.display = list && !list.locked ? "inline-flex" : "none";
+        openDialog("list-modal");
+        setTimeout(() => $("l-name").focus(), 120);
+      }
+
+      $("btn-add-list").addEventListener("click", () => openListModal(null));
+      $("btn-edit-list").addEventListener("click", () => openListModal(getActiveList()));
+
+      $("list-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const shortName = $("l-name").value.trim();
+        if (!shortName) { $("l-name").focus(); return; }
+        const title = $("l-title").value.trim() || shortName;
+        const subtitle = $("l-sub").value.trim() || "Eigene Liste";
+
+        if (editingListId) {
+          const list = state.lists.find((l) => l.id === editingListId);
+          if (list) {
+            list.shortName = shortName;
+            list.title = title;
+            list.subtitle = subtitle;
+          }
+          showToast("Liste aktualisiert");
+        } else {
+          const id = "custom_" + uid();
+          state.lists.push({
+            id,
+            shortName,
+            title,
+            subtitle,
+            isoDate: null,
+            locked: false,
+            tasks: []
+          });
+          state.activeListId = id;
+          showToast(`Liste „${shortName}“ erstellt`);
+        }
+
+        saveState();
+        closeDialog("list-modal");
+        renderAll(false);
+      });
+
+      $("list-delete-btn").addEventListener("click", async () => {
+        if (!editingListId) return;
+        const idx = state.lists.findIndex((l) => l.id === editingListId);
+        const list = state.lists[idx];
+        if (!list || list.locked) return;
+
+        closeDialog("list-modal");
+        const ok = await askConfirm(
+          `„${list.shortName}“ löschen?`,
+          `Alle ${list.tasks.length} Einträge in dieser Liste werden entfernt.`,
+          "Löschen"
+        );
+        if (!ok) return;
+
+        const snapshot = clone(list);
+        state.lists.splice(idx, 1);
+        if (state.activeListId === list.id) state.activeListId = state.lists[0].id;
+        saveState();
+        renderAll(true);
+        showToast("Liste gelöscht", () => {
+          state.lists.splice(idx, 0, snapshot);
+          state.activeListId = snapshot.id;
+          saveState();
+          renderAll(true);
+        });
+      });
+
+      // Export / Backup / App & Infos Dialog
+      function buildExportText() {
+        const listsToExport = exportScope === "day" ? [getActiveList()] : state.lists;
+        return listsToExport
+          .map((l) => {
+            const head = `*${l.title.toUpperCase()}*`;
+            const lines = l.tasks.length
+              ? l.tasks
+                  .map((t) => `${t.done ? "✅" : "☐"} ${t.starred ? "★ " : ""}${t.title}${t.time ? ` (${t.time})` : ""}`)
+                  .join("\n")
+              : "– keine Einträge –";
+            return `${head}\n${lines}`;
+          })
+          .join("\n\n");
+      }
+
+      function updateExportUI() {
+        const isShare = exportPane === "share";
+        const isBackup = exportPane === "backup";
+        const isApp = exportPane === "app";
+
+        $("exp-tab-share").classList.toggle("active", isShare);
+        $("exp-tab-backup").classList.toggle("active", isBackup);
+        $("exp-tab-app").classList.toggle("active", isApp);
+
+        $("exp-share-pane").style.display = isShare ? "block" : "none";
+        $("exp-backup-pane").style.display = isBackup ? "block" : "none";
+        $("exp-app-pane").style.display = isApp ? "block" : "none";
+
+        if (isShare) {
+          $("exp-scope-day").classList.toggle("active", exportScope === "day");
+          $("exp-scope-all").classList.toggle("active", exportScope === "all");
+          $("export-preview").textContent = buildExportText();
+          $("exp-native-share").style.display = navigator.share ? "inline-flex" : "none";
+        }
+        if (isBackup) {
+          $("opt-sort-done").checked = state.settings.sortDoneLast;
+          $("opt-haptics").checked = state.settings.haptics;
+        }
+        if (isApp) {
+          updatePwaStatus();
+        }
+      }
+
+      function updatePwaStatus() {
+        const isStandalone =
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true;
+        const installBtn = $("btn-pwa-install");
+        const statusEl = $("pwa-status-text");
+
+        if (isStandalone) {
+          installBtn.style.display = "none";
+          statusEl.innerHTML = "<strong>Läuft als installierte App.</strong> Offline-Modus aktiv – perfekt für U-Bahn und Flug.";
+        } else if (deferredInstallPrompt) {
+          installBtn.style.display = "inline-flex";
+          statusEl.innerHTML = "<strong>Installationsbereit!</strong> Tippe unten (oder oben rechts im Samsung Browser) zum Installieren.";
+        } else if (location.protocol === "https:") {
+          installBtn.style.display = "none";
+          statusEl.innerHTML = "<strong>PWA bereit über HTTPS.</strong> Im <strong>Samsung Browser</strong> findest du oben rechts in der Adressleiste das Install-Symbol (oder Menü → <em>Seite hinzufügen zu</em> → <em>Startbildschirm</em>).";
+        } else {
+          installBtn.style.display = "none";
+          statusEl.innerHTML = "Für die Installation im Samsung Browser bitte die gehostete HTTPS-Version auf GitHub Pages öffnen.";
+        }
+      }
+
+      $("btn-export").addEventListener("click", () => {
+        updateExportUI();
+        openDialog("export-modal");
+      });
+      $("exp-tab-share").addEventListener("click", () => { exportPane = "share"; updateExportUI(); });
+      $("exp-tab-backup").addEventListener("click", () => { exportPane = "backup"; updateExportUI(); });
+      $("exp-tab-app").addEventListener("click", () => { exportPane = "app"; updateExportUI(); });
+      $("exp-scope-day").addEventListener("click", () => { exportScope = "day"; updateExportUI(); });
+      $("exp-scope-all").addEventListener("click", () => { exportScope = "all"; updateExportUI(); });
+
+      $("exp-copy").addEventListener("click", async () => {
+        const text = buildExportText();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        closeDialog("export-modal");
+        showToast("Für WhatsApp kopiert");
+      });
+
+      $("exp-native-share").addEventListener("click", async () => {
+        try {
+          await navigator.share({
+            title: "madridFlow.",
+            text: buildExportText()
+          });
+        } catch {}
+      });
+
+      // Settings toggles
+      $("opt-sort-done").addEventListener("change", (e) => {
+        state.settings.sortDoneLast = e.target.checked;
+        saveState();
+        renderTasks(false);
+      });
+      $("opt-haptics").addEventListener("change", (e) => {
+        state.settings.haptics = e.target.checked;
+        saveState();
+      });
+
+      // JSON Backup Export & Import
+      $("btn-backup-export").addEventListener("click", () => {
+        const dateTag = getMadridTodayIso();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `madridFlow-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast("Backup heruntergeladen");
+      });
+
+      $("btn-backup-import").addEventListener("click", () => {
+        $("backup-file-input").value = "";
+        $("backup-file-input").click();
+      });
+
+      $("backup-file-input").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const prev = clone(state);
+          state = normalizeState(parsed);
+          saveState();
+          closeDialog("export-modal");
+          renderAll(true);
+          showToast("Backup geladen", () => {
+            state = prev;
+            saveState();
+            renderAll(true);
+          });
+        } catch {
+          showToast("Backup-Datei ungültig");
+        }
+      });
+
+      $("btn-uncheck-all").addEventListener("click", async () => {
+        closeDialog("export-modal");
+        const ok = await askConfirm(
+          "Alle Häkchen entfernen?",
+          "Alle Einträge in allen Listen werden wieder auf „Offen“ gesetzt.",
+          "Zurücksetzen"
+        );
+        if (!ok) return;
+        const prev = clone(state);
+        state.lists.forEach((l) => l.tasks.forEach((t) => { t.done = false; }));
+        saveState();
+        renderAll(false);
+        showToast("Alle Häkchen entfernt", () => {
+          state = prev;
+          saveState();
+          renderAll(false);
+        });
+      });
+
+      // Filters
+      document.querySelectorAll(".toolbar .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filter = btn.dataset.filter;
+          document.querySelectorAll(".toolbar .chip").forEach((c) => {
+            const active = c === btn;
+            c.classList.toggle("active", active);
+            c.setAttribute("aria-pressed", String(active));
+          });
+          renderTasks(true);
+        });
+      });
+
+      // Header Theme & Reset
+      $("btn-theme").addEventListener("click", toggleTheme);
+
+      $("btn-reset").addEventListener("click", async () => {
+        closeDialog("export-modal");
+        const ok = await askConfirm(
+          "Standardplan wiederherstellen?",
+          "Deine aktuellen Listen und Häkchen werden durch den ursprünglichen Madrid-Plan ersetzt (Rückgängig ist kurz möglich).",
+          "Zurücksetzen"
+        );
+        if (!ok) return;
+        const prev = clone(state);
+        state = clone(DEFAULT_STATE);
+        saveState();
+        renderAll(true);
+        showToast("Standardplan wiederhergestellt", () => {
+          state = prev;
+          saveState();
+          renderAll(true);
+        });
+      });
+
+      // PWA Install & Service Worker Update Flow
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaStatus();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        updatePwaStatus();
+        showToast("madridFlow. installiert!");
+      });
+
+      $("btn-pwa-install").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        updatePwaStatus();
+      });
+
+      $("btn-sw-update").addEventListener("click", async () => {
+        if (!swRegistration) {
+          showToast("Offline-Worker nicht aktiv");
+          return;
+        }
+        try {
+          await swRegistration.update();
+          if (waitingSW) {
+            waitingSW.postMessage({ type: "SKIP_WAITING" });
+          } else {
+            showToast("App ist aktuell");
+          }
+        } catch {
+          showToast("Update-Check fehlgeschlagen");
+        }
+      });
+
+      if (
+        "serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
+      ) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then((reg) => {
+              swRegistration = reg;
+              if (reg.waiting) {
+                waitingSW = reg.waiting;
+                showToast("Neue App-Version bereit", () => {
+                  waitingSW.postMessage({ type: "SKIP_WAITING" });
+                }, "Aktualisieren");
+              }
+              reg.addEventListener("updatefound", () => {
+                const newWorker = reg.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener("statechange", () => {
+                  if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                    waitingSW = newWorker;
+                    showToast("Neue App-Version bereit", () => {
+                      waitingSW.postMessage({ type: "SKIP_WAITING" });
+                    }, "Aktualisieren");
+                  }
+                });
+              });
+            })
+            .catch(() => {});
+        });
+
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (pendingReload) return;
+          pendingReload = true;
+          window.location.reload();
+        });
+      }
+
+      // Cross-tab sync
+      window.addEventListener("storage", (e) => {
+        if (e.key === THEME_KEY) applyTheme();
+        if (e.key === STORAGE_KEY_V3 && e.newValue) {
+          try {
+            state = normalizeState(JSON.parse(e.newValue));
+            renderAll(false);
+          } catch {}
+        }
+      });
+
+      // Toast helper
+      function showToast(msg, onAction = null, actionLabel = "Rückgängig") {
+        $("toast-msg").textContent = msg;
+        const btn = $("toast-action");
+        if (onAction) {
+          undoCallback = onAction;
+          btn.textContent = actionLabel;
+          btn.style.display = "inline-block";
+        } else {
+          undoCallback = null;
+          btn.style.display = "none";
+        }
+        $("toast-wrap").classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          $("toast-wrap").classList.remove("show");
+          if (actionLabel !== "Aktualisieren") undoCallback = null;
+        }, onAction ? 5200 : 2400);
+      }
+
+      $("toast-action").addEventListener("click", () => {
+        const fn = undoCallback;
+        undoCallback = null;
+        $("toast-wrap").classList.remove("show");
+        if (fn) fn();
+      });
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[m]));
+      }
+
+      // Support shortcut query param (?tab=day1 / ?tab=pack)
+      const params = new URLSearchParams(window.location.search);
+      const requestedTab = params.get("tab");
+      if (requestedTab && state.lists.some((l) => l.id === requestedTab)) {
+        state.activeListId = requestedTab;
+        saveState();
+      } else {
+        // Smart auto-jump to today's trip day if it matches (without overwriting on manual switches during same session)
+        const todayIso = getMadridTodayIso();
+        const todayList = state.lists.find((l) => l.isoDate === todayIso);
+        if (todayList && !sessionStorage.getItem("madridFlow_today_selected")) {
+          state.activeListId = todayList.id;
+          try { sessionStorage.setItem("madridFlow_today_selected", "1"); } catch {}
+        }
+      }
+
+      // Periodic refresh
+      setInterval(() => {
+        renderCountdown();
+        if (weatherCache && (Date.now() - weatherCache.fetchedAt) >= TWO_HOURS_MS) {
+          fetchWeather(false);
+        } else {
+          renderWeather();
+        }
+      }, 60 * 1000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          renderCountdown();
+          fetchWeather(false);
+        }
+      });
+
+      // Boot
+      applyTheme();
+      updateOnlineBanner();
+      renderAll(true);
+      fetchWeather(false);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(positionIndicator);
+      }
+    })();
+  </script>
+</body>
+</html>

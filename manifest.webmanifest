@@ -1,0 +1,68 @@
+{
+  "id": "./",
+  "name": "madridFlow.",
+  "short_name": "madridFlow",
+  "description": "Minimalistischer Madrid-Trip Planer mit Live-Wetter, Offline-Support und Packliste.",
+  "lang": "de",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["travel", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tag 1 · Anreise & Zentrum",
+      "short_name": "Sa 02.01",
+      "url": "./?tab=day1",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Tag 2 · Palast & Sunset",
+      "short_name": "So 03.01",
+      "url": "./?tab=day2",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Tag 3 · Stadien & Retiro",
+      "short_name": "Mo 04.01",
+      "url": "./?tab=day3",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Packliste & Essentials",
+      "short_name": "Packliste",
+      "url": "./?tab=pack",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
