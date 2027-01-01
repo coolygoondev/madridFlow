@@ -425,6 +425,45 @@
       flex-shrink: 0;
     }
 
+    /* Persistent Update Banner */
+    .update-banner {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent);
+      color: var(--accent-inv);
+      border: 1px solid var(--accent);
+      border-radius: 13px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.18s var(--ease-spring), opacity 0.2s;
+    }
+
+    .update-banner.show {
+      display: flex;
+    }
+
+    .update-banner:active {
+      transform: scale(0.985);
+    }
+
+    .update-banner-action {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(128, 128, 128, 0.24);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* Live Sync Bar */
     .sync-bar {
       width: 100%;
@@ -2019,6 +2058,11 @@
       <span class="offline-dot" aria-hidden="true"></span>
       <span>Offline-Modus · Deine Änderungen werden lokal gespeichert.</span>
     </div>
+
+    <button type="button" class="update-banner" id="update-banner" aria-live="polite">
+      <span>Neue App-Version verfügbar</span>
+      <span class="update-banner-action">Aktualisieren</span>
+    </button>
 
     <!-- Live Sync Status Bar -->
     <button type="button" class="sync-bar" id="sync-bar" aria-label="Live-Sync Einstellungen öffnen">
@@ -3661,10 +3705,13 @@
 
       // Custom Confirm Dialog (replaces window.confirm)
       let confirmResolver = null;
-      function askConfirm(title, message, okLabel = "Bestätigen") {
+      function askConfirm(title, message, okLabel = "Bestätigen", primary = false) {
         $("confirm-title").textContent = title;
         $("confirm-msg").textContent = message;
-        $("confirm-ok").textContent = okLabel;
+        const okBtn = $("confirm-ok");
+        okBtn.textContent = okLabel;
+        okBtn.classList.toggle("danger", !primary);
+        okBtn.classList.toggle("primary", primary);
         openDialog("confirm-modal");
         return new Promise((resolve) => {
           confirmResolver = resolve;
@@ -4138,6 +4185,25 @@
         updatePwaStatus();
       });
 
+      function showUpdateBanner(worker) {
+        waitingSW = worker;
+        $("update-banner").classList.add("show");
+      }
+
+      async function promptAndApplyUpdate() {
+        if (!waitingSW) return;
+        const ok = await askConfirm(
+          "Neue App-Version installieren?",
+          "Die App wird kurz neu geladen. Alle deine Punkte, Häkchen und dein Live-Sync bleiben erhalten.",
+          "Jetzt aktualisieren",
+          true
+        );
+        if (!ok || !waitingSW) return;
+        waitingSW.postMessage({ type: "SKIP_WAITING" });
+      }
+
+      $("update-banner").addEventListener("click", promptAndApplyUpdate);
+
       $("btn-sw-update").addEventListener("click", async () => {
         if (!swRegistration) {
           showToast("Offline-Worker nicht aktiv");
@@ -4146,7 +4212,8 @@
         try {
           await swRegistration.update();
           if (waitingSW) {
-            waitingSW.postMessage({ type: "SKIP_WAITING" });
+            closeDialog("export-modal");
+            await promptAndApplyUpdate();
           } else {
             showToast("App ist aktuell");
           }
@@ -4165,20 +4232,14 @@
             .then((reg) => {
               swRegistration = reg;
               if (reg.waiting) {
-                waitingSW = reg.waiting;
-                showToast("Neue App-Version bereit", () => {
-                  waitingSW.postMessage({ type: "SKIP_WAITING" });
-                }, "Aktualisieren");
+                showUpdateBanner(reg.waiting);
               }
               reg.addEventListener("updatefound", () => {
                 const newWorker = reg.installing;
                 if (!newWorker) return;
                 newWorker.addEventListener("statechange", () => {
                   if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                    waitingSW = newWorker;
-                    showToast("Neue App-Version bereit", () => {
-                      waitingSW.postMessage({ type: "SKIP_WAITING" });
-                    }, "Aktualisieren");
+                    showUpdateBanner(newWorker);
                   }
                 });
               });
