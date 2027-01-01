@@ -2404,6 +2404,7 @@
       const WEATHER_KEY = "madridFlow_v3_weather";
       const SYNC_CFG_KEY = "madridFlow_sync_cfg";
       const DAY4_MIG_KEY = "madridFlow_mig_day4_2300";
+      const BALANCE_MIG_KEY = "madridFlow_mig_balance_v1";
       const ALL_VIEW_ID = "__all__";
       const MQTT_BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
       const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
@@ -2458,13 +2459,12 @@
             id: "day2",
             shortName: "So 03.01",
             title: "Tag 2 · Flohmarkt, Palast & Sunset",
-            subtitle: "Sonntag optimal nutzen (El Rastro + frühe Palast-Zeiten)",
+            subtitle: "Sonntag optimal nutzen (El Rastro + Palast + Sunset)",
             isoDate: "2027-01-03",
             locked: true,
             tasks: [
               { id: "d2-1", title: "El Rastro (Sonntags-Flohmarkt in La Latina)", tag: "Must-See", time: "09–15 Uhr", note: "Nur sonntags! Rucksack nach vorne nehmen & aufs Handy achten.", url: "El Rastro La Latina Madrid", starred: false, done: false },
               { id: "d2-2", title: "Königspalast (Palacio Real) & Almudena-Kathedrale", tag: "Kultur", time: "Vormittag", note: "Sonntags schließt der Palast früher (oft 15 Uhr) – Tickets am besten online vorab.", url: "Palacio Real de Madrid", starred: true, done: false },
-              { id: "d2-3", title: "Viertel Malasaña & Chueca", tag: "Must-See", time: "Nachmittag", note: "Coole Gassen & kleine Shops – liegt direkt zwischen Zentrum und Hotel.", url: "Malasana Madrid", starred: false, done: false },
               { id: "d2-4", title: "Rooftop-Aussicht (Círculo de Bellas Artes / RIU)", tag: "Aussicht", time: "Nachmittag", note: "Top 360°-Blick über Madrid. Im Jänner oben windig -> Jacke anlassen.", url: "Circulo de Bellas Artes Azotea Madrid", starred: false, done: false },
               { id: "d2-5", title: "Templo de Debod zum Sonnenuntergang", tag: "Aussicht", time: "Sunset", note: "Echter ägyptischer Tempel im Park mit brutalem Blick über die Stadt.", url: "Templo de Debod Madrid", starred: true, done: false }
             ]
@@ -2472,29 +2472,30 @@
           {
             id: "day3",
             shortName: "Mo 04.01",
-            title: "Tag 3 · Stadien, Park & Kultur",
-            subtitle: "Bernabéu, Metropolitano, Retiro & Ausklang",
+            title: "Tag 3 · Stadien & Retiro-Park",
+            subtitle: "Entspannter Fußball- & Park-Tag",
             isoDate: "2027-01-04",
             locked: true,
             tasks: [
               { id: "d3-1", title: "Estadio Santiago Bernabéu (Tour)", tag: "Fußball", time: "Vormittag", note: "Tickets vorab online sichern, damit ihr nicht anstehen müsst.", url: "Estadio Santiago Bernabeu Madrid", starred: true, done: false },
               { id: "d3-2", title: "Estadio Metropolitano (außen vorbeischauen)", tag: "Fußball", time: "Mittag", note: "Ohne Tour – easy per Metro erreichbar und entspannter als das Bernabéu.", url: "Estadio Riyadh Air Metropolitano Madrid", starred: false, done: false },
               { id: "d3-3", title: "Puerta de Alcalá & Plaza de Cibeles", tag: "Must-See", time: "Nachmittag", note: "24/7 frei zugänglich, liegt perfekt am Weg zum Retiro-Park.", url: "Plaza de Cibeles Madrid", starred: false, done: false },
-              { id: "d3-4", title: "Parque del Retiro (Teich & Palacio de Cristal)", tag: "Must-See", time: "Nachmittag", note: "Riesiger Park zum Runterkommen – Estanque Grande & Kristallpalast mitnehmen.", url: "Palacio de Cristal Parque del Retiro Madrid", starred: false, done: false },
-              { id: "d3-5", title: "Atocha Bahnhof (Tropischer Garten)", tag: "Kultur", time: "Flexibel", note: "Riesige Palmenhalle mitten im Bahnhof – direkt südlich vom Retiro.", url: "Estacion de Atocha Jardin Tropical Madrid", starred: false, done: false },
-              { id: "d3-6", title: "Museum: Museo del Prado ODER Reina Sofía", tag: "Kultur", time: "Optional", note: "Prado = Klassiker, Reina Sofía = Moderne Kunst (Guernica). Perfekt als Indoor-Option.", url: "Museo del Prado Madrid", starred: false, done: false }
+              { id: "d3-4", title: "Parque del Retiro (Teich & Palacio de Cristal)", tag: "Must-See", time: "Nachmittag", note: "Riesiger Park zum Runterkommen – Estanque Grande & Kristallpalast mitnehmen.", url: "Palacio de Cristal Parque del Retiro Madrid", starred: false, done: false }
             ]
           },
           {
             id: "day4",
             shortName: "Di 05.01",
-            title: "Tag 4 · Letzter Tag & Rückflug",
+            title: "Tag 4 · Viertel, Kultur & Rückflug",
             subtitle: "Zeit in Madrid bis ca. 15:00 · Ankunft in Wien um 23:00",
             isoDate: "2027-01-05",
             locked: true,
             tasks: [
               { id: "d4-1", title: "Check-out & Gepäck im Hotel Sardinero lassen", tag: "Logistik", time: "Morgens", note: "Gepäck einfach bis zur Abfahrt zum Flughafen an der Rezeption deponieren.", url: "Hotel Sardinero Madrid", starred: false, done: false },
-              { id: "d4-2", title: "Letzter Spaziergang, Souvenirs & Mittagessen", tag: "Food", time: "10–14:30 Uhr", note: "Entspannter Abschluss rund um Alonso Martínez, Chueca oder Mercado de San Miguel (Tapas).", url: "Mercado de San Miguel Madrid", starred: false, done: false },
+              { id: "d2-3", title: "Viertel Malasaña & Chueca", tag: "Must-See", time: "Vormittag", note: "Coole Gassen & kleine Shops – direkt ums Eck vom Hotel Sardinero.", url: "Malasana Madrid", starred: false, done: false },
+              { id: "d3-6", title: "Museum: Museo del Prado ODER Reina Sofía", tag: "Kultur", time: "Optional", note: "Prado = Klassiker, Reina Sofía = Moderne Kunst (Guernica). Perfekt als Indoor-Option.", url: "Museo del Prado Madrid", starred: false, done: false },
+              { id: "d3-5", title: "Atocha Bahnhof (Tropischer Garten)", tag: "Kultur", time: "Mittag", note: "Riesige Palmenhalle mitten im Bahnhof – direkt neben Prado & Reina Sofía.", url: "Estacion de Atocha Jardin Tropical Madrid", starred: false, done: false },
+              { id: "d4-2", title: "Mittagessen & Souvenirs", tag: "Food", time: "13–14:30 Uhr", note: "Entspannter Abschluss z. B. am Mercado de San Miguel (Tapas) oder rund ums Hotel.", url: "Mercado de San Miguel Madrid", starred: false, done: false },
               { id: "d4-3", title: "Gepäck holen & Fahrt zum Flughafen", tag: "Logistik", time: "~15:00", note: "Metro L10 + L8 (~40 Min) · Puffer für Sicherheitskontrolle einplanen · Ausweis checken.", url: "Aeropuerto Adolfo Suarez Madrid-Barajas", starred: true, done: false },
               { id: "d4-4", title: "Rückflug & Ankunft in Wien", tag: "Logistik", time: "23:00", note: "23:00 Uhr (11 Uhr abends) wieder zurück in Wien.", url: "", starred: false, done: false }
             ]
@@ -2641,7 +2642,64 @@
         store.set(DAY4_MIG_KEY, "1");
         return false;
       }
+      // One-time safe migration: rebalance d2-3 (Malasaña/Chueca), d3-6 (Museum), d3-5 (Atocha) into Tuesday
+      function migrateBalanceIntoDay4() {
+        if (store.get(BALANCE_MIG_KEY)) return false;
+        const d2 = state.lists.find((l) => l.id === "day2");
+        const d3 = state.lists.find((l) => l.id === "day3");
+        const d4 = state.lists.find((l) => l.id === "day4");
+        if (!d2 || !d3 || !d4) {
+          store.set(BALANCE_MIG_KEY, "1");
+          return false;
+        }
+        const now = Date.now();
+        let movedAny = false;
+        const moveTask = (fromList, taskId, newTime, newNote) => {
+          const idx = fromList.tasks.findIndex((t) => t.id === taskId);
+          if (idx === -1) return null;
+          const [t] = fromList.tasks.splice(idx, 1);
+          t.time = newTime;
+          t.note = newNote;
+          t.updatedAt = now;
+          t.movedAt = now;
+          movedAny = true;
+          return t;
+        };
+
+        const mal = moveTask(d2, "d2-3", "Vormittag", "Coole Gassen & kleine Shops – direkt ums Eck vom Hotel Sardinero.");
+        const mus = moveTask(d3, "d3-6", "Optional", "Prado = Klassiker, Reina Sofía = Moderne Kunst (Guernica). Perfekt als Indoor-Option.");
+        const ato = moveTask(d3, "d3-5", "Mittag", "Riesige Palmenhalle mitten im Bahnhof – direkt neben Prado & Reina Sofía.");
+
+        const additions = [mal, mus, ato].filter(Boolean);
+        if (additions.length) {
+          const d42 = d4.tasks.find((t) => t.id === "d4-2");
+          if (d42) {
+            d42.title = "Mittagessen & Souvenirs";
+            d42.time = "13–14:30 Uhr";
+            d42.note = "Entspannter Abschluss z. B. am Mercado de San Miguel (Tapas) oder rund ums Hotel.";
+            d42.updatedAt = now;
+          }
+          const insertAt = Math.max(0, d4.tasks.findIndex((t) => t.id === "d4-2"));
+          d4.tasks.splice(insertAt, 0, ...additions);
+          d4.tasks.forEach((t, i) => { t.order = i; t.movedAt = now; });
+          d4.title = "Tag 4 · Viertel, Kultur & Rückflug";
+          d4.subtitle = "Zeit in Madrid bis ca. 15:00 · Ankunft in Wien um 23:00";
+          d4.updatedAt = now;
+
+          d2.subtitle = "Sonntag optimal nutzen (El Rastro + Palast + Sunset)";
+          d2.updatedAt = now;
+          d3.title = "Tag 3 · Stadien & Retiro-Park";
+          d3.subtitle = "Entspannter Fußball- & Park-Tag";
+          d3.updatedAt = now;
+
+          store.set(STORAGE_KEY_V3, JSON.stringify(state));
+        }
+        store.set(BALANCE_MIG_KEY, "1");
+        return movedAny;
+      }
+
       const didMigrateDay4 = migrateDay4ToEveningReturn();
+      const didRebalance = migrateBalanceIntoDay4();
       let filter = "all";
       let searchOpen = false;
       let searchQuery = "";
@@ -5010,7 +5068,7 @@
       fetchWeather(false);
       const joinedFromHash = checkHashSyncInvite();
       if (!joinedFromHash && syncCfg) connectSync();
-      if (didMigrateDay4 && syncCfg) scheduleSyncPush();
+      if ((didMigrateDay4 || didRebalance) && syncCfg) scheduleSyncPush();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(positionIndicator);
       }
